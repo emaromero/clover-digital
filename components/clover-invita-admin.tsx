@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Gift, Loader2, RefreshCw, Search } from "lucide-react"
+import { Gift, Loader2, RefreshCw, Search, ChevronDown, AlertTriangle, CheckCircle2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 
 type Referral = {
@@ -40,6 +40,8 @@ export default function CloverInvitaAdmin() {
   const [owner, setOwner] = useState("")
   const [amount, setAmount] = useState("")
   const [kind, setKind] = useState<Action>("discount")
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [mode, setMode] = useState<"invites" | "spend">("invites")
   const [clientSearch, setClientSearch] = useState("")
   const [productionSearch, setProductionSearch] = useState("")
   const [checking, setChecking] = useState(true)
@@ -103,6 +105,8 @@ export default function CloverInvitaAdmin() {
   }, [productions, productionSearch])
 
   const selectedReferral = data?.referrals?.find(r => r.id === selected)
+  const pendingReferrals = (data?.referrals || []).filter(r => !r.credit_issued)
+  const creditedReferrals = (data?.referrals || []).filter(r => r.credit_issued)
   const selectedProduction = productions.find(p => p.id === production)
   const selectedClient = clients.find(c => c.id === owner)
 
@@ -164,35 +168,99 @@ export default function CloverInvitaAdmin() {
 
   return <section className="mt-8 rounded-2xl border border-gray-200 p-5 dark:border-white/10 sm:p-6">
     <div className="flex items-center gap-3"><Gift className="h-5 w-5 text-[#0A9396]"/><h2 className="text-lg font-bold text-gray-900 dark:text-white">Clover Invita · Administración</h2></div>
-    <p className="mt-2 text-sm text-gray-500 dark:text-gray-300">Administrá invitaciones y créditos seleccionando clientes y producciones por nombre. Los identificadores quedan ocultos.</p>
-    {checking ? <p className="mt-4 text-sm text-gray-500">Consultando...</p> :
-      <p className="mt-4 text-sm font-semibold text-gray-900 dark:text-white">
-        Estado: {data?.enabled ? "Habilitado" : "Desactivado"} · Referidos: {data?.referrals?.length ?? 0} · Créditos: {data?.credit_lots ?? 0} · Descuentos: {data?.discounts ?? 0}
-      </p>}
+    <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">Un lugar para ver las recomendaciones de tus clientes, aplicar descuentos y reconocer a quienes los invitan. Sin códigos técnicos.</p>
+    {checking ? <p className="mt-4 text-sm text-gray-500">Cargando recomendaciones...</p> :
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/5">
+          <p className="text-xs text-gray-500">Recomendaciones a revisar</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{pendingReferrals.length}</p>
+        </div>
+        <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/5">
+          <p className="text-xs text-gray-500">Recomendaciones premiadas</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{creditedReferrals.length}</p>
+        </div>
+        <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/5">
+          <p className="text-xs text-gray-500">Estado de Invita</p>
+          <p className={"mt-2 text-sm font-semibold " + (data?.enabled ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500")}>{data?.enabled ? "Habilitado" : "Desactivado"}</p>
+        </div>
+      </div>}
     <button type="button" onClick={() => { setError(""); void load().catch(e => setError(e instanceof Error ? e.message : String(e))) }}
       className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm dark:border-white/10">
-      <RefreshCw className="h-4 w-4"/>Actualizar
+      <RefreshCw className="h-4 w-4"/>Actualizar datos
     </button>
 
-    {!!data?.referrals?.length && <div className="mt-5 space-y-2">
-      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Referidos registrados</h3>
-      {data.referrals.map(r => <button key={r.id} type="button" onClick={() => { setSelected(r.id); if (r.first_production_id) setProduction(r.first_production_id); resetConfirmation() }}
-        className={"block w-full rounded-xl border p-3 text-left text-sm dark:border-white/10 " + (selected === r.id ? "border-[#0A9396]" : "border-gray-200")}>
-        <span className="font-semibold text-gray-900 dark:text-white">{r.invited}</span>
-        <span className="text-gray-500"> · Invitó: {r.inviter} · {r.status} · {dateLabel(r.linked_at)}</span>
-        {r.credit_issued && <span className="ml-2 text-emerald-600">Crédito emitido</span>}
-      </button>)}
+    <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border border-gray-200 p-4 text-sm dark:border-white/10">
+        <p className="font-semibold text-gray-900 dark:text-white">1. Alguien invita</p>
+        <p className="mt-1 text-gray-500">La recomendación aparece acá cuando el nuevo cliente ingresa el código.</p>
+      </div>
+      <div className="rounded-xl border border-gray-200 p-4 text-sm dark:border-white/10">
+        <p className="font-semibold text-gray-900 dark:text-white">2. Contrata con 15% OFF</p>
+        <p className="mt-1 text-gray-500">Antes de cobrar, elegís la producción y aplicás el descuento.</p>
+      </div>
+      <div className="rounded-xl border border-gray-200 p-4 text-sm dark:border-white/10">
+        <p className="font-semibold text-gray-900 dark:text-white">3. Se entrega y cobra</p>
+        <p className="mt-1 text-gray-500">Acreditás $10.000 a quien recomendó, después de verificar el pago.</p>
+      </div>
+    </div>
+
+    <div className="mt-7 flex flex-wrap gap-2 border-b border-gray-100 pb-4 dark:border-white/10">
+      <button type="button" onClick={() => { setMode("invites"); setKind("discount"); resetConfirmation() }}
+        className={"min-h-11 rounded-xl px-4 text-sm font-semibold " + (mode === "invites" ? "bg-[#0e5c6e] text-white" : "border border-gray-200 text-gray-700 dark:border-white/10 dark:text-white")}>
+        Recomendaciones
+      </button>
+      <button type="button" onClick={() => { setMode("spend"); setKind("spend"); resetConfirmation() }}
+        className={"min-h-11 rounded-xl px-4 text-sm font-semibold " + (mode === "spend" ? "bg-[#0e5c6e] text-white" : "border border-gray-200 text-gray-700 dark:border-white/10 dark:text-white")}>
+        Usar crédito de un cliente
+      </button>
+    </div>
+
+    {mode === "invites" && <div className="mt-5">
+      <h3 className="text-base font-semibold text-gray-900 dark:text-white">Recomendaciones recibidas</h3>
+      {!data?.referrals?.length ? <div className="mt-3 rounded-xl border border-dashed border-gray-200 p-5 text-sm text-gray-500 dark:border-white/10">
+        Todavía no hay recomendaciones. Cuando un cliente vincule un código, su invitación aparecerá acá. No tenés nada que hacer por ahora.
+      </div> : <div className="mt-3 grid gap-3">
+        {data.referrals.map(r => <div key={r.id} className={"rounded-xl border p-4 dark:border-white/10 " + (selected === r.id ? "border-[#0A9396]" : "border-gray-200")}>
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">{r.invited}</p>
+          <p className="mt-1 text-sm text-gray-500">Recomendado por {r.inviter} · {dateLabel(r.linked_at)}</p>
+          <p className="mt-2 text-xs font-medium text-gray-600 dark:text-gray-300">{r.credit_issued ? "Crédito de $10.000 acreditado" : "Pendiente de revisión"}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => {
+              setSelected(r.id); setProduction(r.first_production_id || ""); setKind("discount"); resetConfirmation()
+            }} className="min-h-10 rounded-lg bg-[#0e5c6e] px-3 text-sm font-semibold text-white">
+              Aplicar descuento
+            </button>
+            {!r.credit_issued && <button type="button" onClick={() => {
+              setSelected(r.id); setProduction(r.first_production_id || ""); setKind("credit"); resetConfirmation()
+            }} className="min-h-10 rounded-lg border border-gray-200 px-3 text-sm font-semibold text-gray-800 dark:border-white/10 dark:text-white">
+              Acreditar $10.000
+            </button>}
+          </div>
+        </div>)}
+      </div>}
     </div>}
 
-    <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/10">
-      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Operaciones</h3>
-      <p className="mt-2 text-xs leading-5 text-gray-500">Aplicar descuento: 15% sobre la primera producción confirmada, sin pagos. Emitir crédito: primera producción con descuento, entregada y cobrada, sin monto mínimo. Gastar crédito: máximo 25% de una producción futura. Revertir uso: solo antes del cobro.</p>
-      <label className="mt-4 block text-sm text-gray-700 dark:text-gray-200">Acción
-        <select className={field} value={kind} onChange={e => { setKind(e.target.value as Action); resetConfirmation() }}>
-          {Object.entries(actionLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
-
+    {(mode === "spend" || (mode === "invites" && selected)) && <div className="mt-7 rounded-2xl border border-gray-200 p-4 dark:border-white/10 sm:p-5">
+      <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+        {kind === "discount" ? "Aplicar descuento al nuevo cliente" :
+          kind === "credit" ? "Premiar al cliente que recomendó" :
+          kind === "spend" ? "Usar crédito en una nueva producción" :
+          "Ajuste administrativo"}
+      </h3>
+      <p className="mt-2 text-sm leading-6 text-gray-500">
+        {kind === "discount" ? "Elegí la primera producción del invitado. Se aplicará el 15% sobre el total original, con un máximo de $15.000. Solo antes de registrar pagos." :
+          kind === "credit" ? "Verificá que la primera producción del invitado esté entregada y totalmente cobrada. Recién ahí acreditá los $10.000." :
+          kind === "spend" ? "Elegí el cliente y su nueva producción. Podés usar hasta el 25% del valor de esa producción, siempre que tenga saldo disponible." :
+          "Esta operación requiere una revisión administrativa especial."}
+      </p>
+      {kind === "discount" && selectedProduction && <div className="mt-3 rounded-xl bg-gray-50 p-3 text-sm dark:bg-white/5">
+        <p className="text-gray-500">Estimación para esta producción (el servidor validará los importes)</p>
+        <p className="mt-1 text-gray-900 dark:text-white">Original: {money(Number(selectedProduction.total_amount || 0))} · 15% OFF: {money(Math.min(15000, Math.round(Number(selectedProduction.total_amount || 0) * 0.15 * 100) / 100))}</p>
+      </div>}
+      {kind === "credit" && selectedReferral && <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
+        Se acreditarán $10.000 al recomendador de <strong>{selectedReferral.invited}</strong>.
+      </p>}
+      {kind === "spend" && selectedProduction && <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">Límite por producción (estimado): {money(Number(selectedProduction.total_amount || 0) * 0.25)}.</p>}
       {showReferral && <div className="mt-3">
         <label className="block text-sm text-gray-700 dark:text-gray-200">Referido</label>
         <select className={field} value={selected} onChange={e => { setSelected(e.target.value); resetConfirmation() }}>
@@ -241,14 +309,34 @@ export default function CloverInvitaAdmin() {
         </label>
       </>}
 
+      <div className="mt-5 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0"/>
+        <p>Esta acción cambia importes o créditos reales. Revisá cliente, propiedad y cobros antes de confirmar. Si tenés dudas, no la ejecutes.</p>
+      </div>
       <label className="mt-4 block text-sm font-medium text-gray-700 dark:text-gray-200">Escribí CONFIRMAR para realizar el movimiento
         <input className={field} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="CONFIRMAR" autoComplete="off"/>
       </label>
       <button type="button" disabled={!data?.enabled || loading || confirm !== "CONFIRMAR"} onClick={() => void act()}
         className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0e5c6e] px-5 text-sm font-semibold text-white disabled:opacity-50">
-        {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Gift className="h-4 w-4"/>}Ejecutar movimiento
+        {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Gift className="h-4 w-4"/>}Confirmar {kind === "discount" ? "descuento" : kind === "credit" ? "acreditación" : kind === "spend" ? "uso del crédito" : "ajuste"}
       </button>
       {!data?.enabled && <p className="mt-2 text-xs text-gray-500">Las operaciones están bloqueadas hasta el lanzamiento individual de Invita.</p>}
+    </div>}
+    <div className="mt-7 border-t border-gray-100 pt-5 dark:border-white/10">
+      <button type="button" onClick={() => setAdvancedOpen(v => !v)}
+        className="flex min-h-10 items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-300">
+        <ChevronDown className={"h-4 w-4 transition-transform " + (advancedOpen ? "rotate-180" : "")}/>
+        Ajustes excepcionales (devoluciones y reversión)
+      </button>
+      {advancedOpen && <div className="mt-3 space-y-3 rounded-xl border border-amber-200 p-4 dark:border-amber-500/30">
+        <p className="text-sm text-gray-600 dark:text-gray-300">Estas funciones son para corregir devoluciones o errores de cobranza. No se usan en una recomendación normal.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { setMode("invites"); setKind("revoke"); resetConfirmation() }}
+            className="min-h-10 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/10">Revocar crédito sin usar</button>
+          <button type="button" onClick={() => { setMode("spend"); setKind("reverse"); resetConfirmation() }}
+            className="min-h-10 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/10">Revertir uso de crédito</button>
+        </div>
+      </div>}
     </div>
     {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
     {error && <p role="alert" className="mt-4 break-all text-sm text-red-600">{error}</p>}
