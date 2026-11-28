@@ -176,6 +176,14 @@ BEGIN
  IF (SELECT COALESCE(sum(coins),0) FROM public.clover_coin_test_allocations
    WHERE request_id=p_request_id AND status='reserved')<>v_request.coins_required
  THEN RAISE EXCEPTION 'Reserva inconsistente'; END IF;
+ IF EXISTS(
+   SELECT 1 FROM public.clover_coin_test_allocations a
+   JOIN public.clover_coin_test_lot_balances l ON l.payment_id=a.payment_id
+   WHERE a.request_id=p_request_id AND a.status='reserved'
+   AND l.original_coins-l.reversed_coins<l.allocated_coins
+ ) THEN
+   RAISE EXCEPTION 'Un pago reservado fue devuelto: rechazar solicitud';
+ END IF;
  -- En TEST, el descuento se registra separadamente; NO altera importes
  -- de production.total_amount ni de pagos. Para producción se requerirá
  -- una migración distinta que haga ambas cosas en la misma transacción.
