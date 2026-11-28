@@ -51,8 +51,10 @@ BEGIN
  v_now:=clock_timestamp();
  IF NOT FOUND OR NOT v_conf.enabled OR v_conf.launched_at IS NULL
  OR v_now<v_conf.launched_at THEN RETURN NEW; END IF;
- SELECT user_id,COALESCE(NULLIF(property_address,''),property_name)
- INTO v_owner,v_property FROM public.productions WHERE id=NEW.production_id;
+ SELECT p.user_id,
+  COALESCE(NULLIF(to_jsonb(p)->>'property_address',''),
+           NULLIF(to_jsonb(p)->>'property_name',''),'Producción')
+ INTO v_owner,v_property FROM public.productions p WHERE p.id=NEW.production_id;
  IF v_owner IS NULL THEN RAISE EXCEPTION 'Coin: produccion sin cliente principal'; END IF;
  INSERT INTO public.clover_coin_events
  (payment_id,production_id,user_id,event_type,amount_ars,coins_delta,recorded_at,expires_at,property_snapshot,notes)
