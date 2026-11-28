@@ -1,5 +1,6 @@
 -- TEST DE INTEGRACION: EXCLUSIVAMENTE EN SUPABASE TEST.
 -- Todo el test corre en una transaccion que se revierte con ROLLBACK.
+-- Se usan solo production_id y amount para ser compatible con el esquema mínimo de TEST.
 BEGIN;
 DO $g$ BEGIN
  IF to_regclass('public.clover_coins_test_guard') IS NULL THEN
@@ -19,11 +20,11 @@ BEGIN
  SELECT id,user_id INTO v_prod,v_owner FROM public.productions
  WHERE user_id IS NOT NULL ORDER BY created_at DESC LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'Crear una produccion de prueba con titular'; END IF;
- INSERT INTO public.production_payments(production_id,amount,payment_method,paid_at,notes)
- VALUES(v_prod,40000,'transfer',clock_timestamp(),'Coins TEST anticipo')
+ INSERT INTO public.production_payments(production_id,amount)
+ VALUES(v_prod,40000)
  RETURNING id INTO v_p1;
- INSERT INTO public.production_payments(production_id,amount,payment_method,paid_at,notes)
- VALUES(v_prod,50000,'transfer',clock_timestamp(),'Coins TEST saldo')
+ INSERT INTO public.production_payments(production_id,amount)
+ VALUES(v_prod,50000)
  RETURNING id INTO v_p2;
  SELECT COALESCE(sum(coins_delta),0) INTO v_total FROM public.clover_coin_events
  WHERE payment_id IN(v_p1,v_p2);
