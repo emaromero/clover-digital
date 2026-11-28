@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ArrowLeft, Coins, ShieldCheck } from "lucide-react"
+import CloverCoins from "@/components/clover-coins"
 import { createClient } from "@/lib/supabase/server"
 import CloverInvitaAdmin from "@/components/clover-invita-admin"
 
@@ -31,6 +32,7 @@ export default async function AdminRewardsPage() {
             Gestioná las recomendaciones de tus clientes sin operaciones técnicas adicionales.
           </p>
 
+          {process.env.CLOVER_COINS_TEST_UI === "true" ? <CloverCoins admin /> : (
           <section className="mt-6 rounded-2xl border border-gray-200 p-5 dark:border-white/10">
             <div className="flex items-start gap-3">
               <Coins className="h-6 w-6 shrink-0 text-[#0A9396]" aria-hidden="true" />
@@ -44,6 +46,7 @@ export default async function AdminRewardsPage() {
               <ShieldCheck className="ml-auto h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
             </div>
           </section>
+          )}
 
           <details open className="mt-4 rounded-2xl border border-gray-200 p-5 dark:border-white/10">
             <summary className="cursor-pointer font-semibold text-gray-900 dark:text-white">
