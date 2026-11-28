@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   FolderOpen,
+  Gift,
   GraduationCap,
   CreditCard,
   ShieldCheck,
@@ -338,6 +339,15 @@ if (
     roleData?.role ===
     "admin"
 
+  // Clover Invita tiene su propia activación, independiente de Coins y Club.
+  // Si la consulta falla, no se anuncia un beneficio que no podamos verificar.
+  const { data: invitaData } = await supabase.rpc("invita_my_dashboard")
+  const invitaEnabled = Boolean(
+    invitaData && typeof invitaData === "object" &&
+    !Array.isArray(invitaData) && "enabled" in invitaData &&
+    invitaData.enabled === true
+  )
+
   const formatDate = (
     date?: string | null
   ) => {
@@ -622,6 +632,32 @@ if (
           </div>
 
         </section>
+
+        {invitaEnabled && (
+          <section aria-label="Clover Invita" className="mt-6 rounded-3xl border border-[#0A9396]/20 bg-white p-5 dark:border-[#0A9396]/25 dark:bg-[#06222c] sm:mt-8 sm:p-7">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0A9396]/10 text-[#0A9396]">
+                  <Gift className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#0A9396]">Beneficios Clover</p>
+                  <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">¡Recomendá Clover y ganan los dos!</h2>
+                  <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    Tu invitado obtiene un 15% OFF en su primera producción (hasta $15.000) y vos ganás $10.000 de crédito al completarse la contratación.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/rewards"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#001219]"
+              >
+                Invitar a un colega
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* PRODUCCIONES */}
         <section
