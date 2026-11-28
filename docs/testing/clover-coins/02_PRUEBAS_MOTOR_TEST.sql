@@ -36,7 +36,7 @@ BEGIN
   UPDATE public.production_payments SET amount=100 WHERE id=v_p1;
   RAISE EXCEPTION 'ERROR: cambio indebido permitido';
  EXCEPTION WHEN raise_exception THEN
-  IF SQLERRM='ERROR: cambio indebido permitido' THEN RAISE; END IF;
+  IF SQLERRM NOT LIKE 'Pago ya genero Coins:%' THEN RAISE; END IF;
  END;
  DELETE FROM public.production_payments WHERE id=v_p1;
  SELECT COALESCE(sum(coins_delta),0) INTO v_total
