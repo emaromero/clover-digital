@@ -28,7 +28,7 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
   const [production,setProduction] = useState("")
   const [selected,setSelected] = useState(200)
   const load = useCallback(async () => {
-    const {data:result,error:rpcError} = await createClient().rpc(admin?"clover_coin_test_admin_dashboard":"clover_coin_test_dashboard")
+    const {data:result,error:rpcError} = await createClient().rpc(admin?"clover_coin_admin_dashboard":"clover_coin_dashboard")
     if (rpcError) throw new Error(rpcError.message)
     setData(result as Dashboard)
   },[admin])
@@ -45,8 +45,8 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
     lock.current=true; setBusy(true); setError(""); setMessage("")
     try {
       const {error:rpcError} = admin && request
-        ? await createClient().rpc("clover_coin_test_admin_decide",{p_request_id:request.id,p_approve:approve===true})
-        : await createClient().rpc("clover_coin_test_request",{p_production_id:production,p_coins:selected})
+        ? await createClient().rpc("clover_coin_admin_decide",{p_request_id:request.id,p_approve:approve===true})
+        : await createClient().rpc("clover_coin_request",{p_production_id:production,p_coins:selected})
       if(rpcError) throw new Error(rpcError.message)
       setMessage(admin?(approve?"Descuento aplicado.":"Solicitud rechazada."):"Solicitud enviada. Los Coins quedaron reservados.")
       setProduction("")
@@ -56,11 +56,11 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
     finally { lock.current=false; setBusy(false) }
   }
   return <section className="mt-6 space-y-4 rounded-2xl border border-gray-200 p-5 text-gray-900 dark:border-white/10 dark:text-white">
-    <h2 className="flex items-center gap-2 font-semibold"><Coins className="h-6 w-6 text-[#0A9396]"/>Clover Coins · TEST</h2>
+    <h2 className="flex items-center gap-2 font-semibold"><Coins className="h-6 w-6 text-[#0A9396]"/>Clover Coins</h2>
     {loading && <p className="text-sm">Cargando Coins...</p>}
     {error && <p role="alert" className="break-words text-sm text-red-600">{error}</p>}
     {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
-    {!loading && data && !data.enabled && <p className="text-sm">Coins desactivado. No se aceptan nuevos canjes.</p>}
+    {!loading && data && !data.enabled && <p className="text-sm">Próximamente: acumulación automática y canjes de Clover Coins.</p>}
     {data && data.enabled && !admin && <>
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/5"><p className="text-xs">Disponibles</p><p className="text-2xl font-bold">{number(data.available||0)}</p></div>
