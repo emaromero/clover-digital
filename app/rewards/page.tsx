@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { ArrowLeft, Coins, Gift, LockKeyhole } from "lucide-react"
+import { ArrowLeft, Gift } from "lucide-react"
 import CloverCoins from "@/components/clover-coins"
 import { createClient } from "@/lib/supabase/server"
 import CloverInvita from "@/components/clover-invita"
@@ -32,21 +32,7 @@ export default async function RewardsPage() {
             Tus recomendaciones y recompensas en un solo lugar.
           </p>
 
-          {process.env.CLOVER_COINS_TEST_UI === "true" ? <CloverCoins /> : (
-          <section className="mt-7 rounded-2xl border border-gray-200 p-5 dark:border-white/10" aria-labelledby="coins-title">
-            <div className="flex items-start gap-3">
-              <Coins className="mt-0.5 h-6 w-6 shrink-0 text-[#0A9396]" aria-hidden="true" />
-              <div>
-                <h2 id="coins-title" className="font-semibold text-gray-900 dark:text-white">Clover Coins</h2>
-                <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                  Estamos preparando la acumulación automática por tus producciones.
-                  Los Coins todavía no están habilitados ni se pueden canjear.
-                </p>
-              </div>
-              <LockKeyhole className="ml-auto h-4 w-4 shrink-0 text-gray-400" aria-label="Próximamente" />
-            </div>
-          </section>
-          )}
+          <CloverCoins />
 
           <details className="mt-4 rounded-2xl border border-gray-200 p-5 dark:border-white/10">
             <summary className="flex cursor-pointer list-none items-center gap-3 font-semibold text-gray-900 dark:text-white">
