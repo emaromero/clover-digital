@@ -27,6 +27,10 @@ DECLARE
  f regprocedure;
  original text;
  modified text;
+ body_source text;
+ body_start integer;
+ begin_token text[];
+ begin_position integer;
  anchor text := E'\nBEGIN\n';
  lock_code text := E'\nBEGIN\n -- CLOVER_COINS_ECONOMIC_LOCK_V1\n PERFORM pg_catalog.pg_advisory_xact_lock(901287, 1402);\n';
  prod_anchor text := 'WHERE id=p_production_id FOR UPDATE;';
@@ -47,11 +51,15 @@ BEGIN
  original:=pg_get_functiondef(f);
  modified:=original;
  IF strpos(original,'CLOVER_COINS_ECONOMIC_LOCK_V1')=0 THEN
- -- Insert only at the first standalone BEGIN.
- IF strpos(original,anchor)=0 THEN
-  RAISE EXCEPTION 'Inicio inesperado en %',f;
+ -- Find the first standalone BEGIN in the actual stored function body.
+ SELECT prosrc INTO body_source FROM pg_proc WHERE oid=f::oid;
+ body_start:=strpos(original,body_source);
+ begin_token:=regexp_match(body_source,'(?i)(^|[[:space:]])(begin)([[:space:]])');
+ IF body_start=0 OR begin_token IS NULL THEN
+  RAISE EXCEPTION 'No se pudo localizar el cuerpo de %',f;
  END IF;
- modified:=overlay(original placing lock_code from strpos(original,anchor) for length(anchor));
+ begin_position:=strpos(lower(body_source),lower(array_to_string(begin_token,'')))+length(begin_token[1])+length(begin_token[2]);
+ modified:=overlay(original placing E'\n -- CLOVER_COINS_ECONOMIC_LOCK_V1\n PERFORM pg_catalog.pg_advisory_xact_lock(901287, 1402);\n' from body_start+begin_position-1 for 0);
  END IF;
  IF f IN ('public.invita_admin_apply_discount(uuid,uuid)'::regprocedure,'public.invita_admin_spend_credit(uuid,uuid,numeric)'::regprocedure) AND strpos(modified,'CLOVER_COINS_COMPATIBILITY_GUARD_V1')=0 THEN
  IF (length(modified)-length(replace(modified,prod_anchor,'')))/length(prod_anchor)<>1 THEN RAISE EXCEPTION 'Bloqueo de producción inesperado en %',f; END IF;
