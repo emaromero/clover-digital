@@ -6,7 +6,7 @@ import Clientes from "@/components/clientes"
 import Portfolio from "@/components/portfolio"
 import GoogleReviews from "@/components/google-reviews"
 import AcademyPreview from "@/components/academy-preview"
-import Cotizador from "@/components/cotizador"
+import CotizadorLazy from "@/components/cotizador-lazy"
 import Footer from "@/components/footer"
 import WhatsAppFloat from "@/components/whatsapp-float"
 import Reveal from "@/components/reveal"
@@ -38,7 +38,7 @@ export default function Home() {
 
       <AcademyPreview />
 
-      <Cotizador />
+      <CotizadorLazy />
 
       <Footer />
 
