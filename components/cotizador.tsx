@@ -1352,7 +1352,7 @@ export default function Cotizador() {
                       className={`mt-2 text-center text-[10px] font-semibold sm:text-left sm:text-xs ${
                         active
                           ? "text-[#0e5c6e]"
-                          : "text-gray-400"
+                          : "text-gray-600 dark:text-gray-300"
                       }`}
                     >
                       {c.step}{" "}
@@ -1382,7 +1382,7 @@ export default function Cotizador() {
 
             <div>
 
-              <p className="text-[10px] font-medium uppercase tracking-wide text-gray-400">
+              <p className="text-[10px] font-medium uppercase tracking-wide text-gray-600 dark:text-gray-300">
                 {
                   c.estimatedTotal
                 }
@@ -1403,7 +1403,7 @@ export default function Cotizador() {
                 {step}/4
               </p>
 
-              <p className="mt-0.5 max-w-[150px] truncate text-xs text-gray-400">
+              <p className="mt-0.5 max-w-[150px] truncate text-xs text-gray-600 dark:text-gray-300">
                 {
                   steps[
                     step -
@@ -1426,7 +1426,7 @@ export default function Cotizador() {
               1 && (
               <div>
 
-                <p className="text-sm font-semibold text-[#0A9396]">
+                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
                   {c.step} 1
                 </p>
 
@@ -1607,7 +1607,7 @@ export default function Cotizador() {
               2 && (
               <div>
 
-                <p className="text-sm font-semibold text-[#0A9396]">
+                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
                   {c.step} 2
                 </p>
 
@@ -1728,7 +1728,7 @@ export default function Cotizador() {
               3 && (
               <div>
 
-                <p className="text-sm font-semibold text-[#0A9396]">
+                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
                   {c.step} 3
                 </p>
 
@@ -1987,7 +1987,7 @@ export default function Cotizador() {
               4 && (
               <div>
 
-                <p className="text-sm font-semibold text-[#0A9396]">
+                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
                   {c.step} 4
                 </p>
 
@@ -2262,7 +2262,7 @@ export default function Cotizador() {
 
             <div className="flex items-center justify-between gap-3">
 
-              <p className="text-sm font-semibold text-[#0A9396]">
+              <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
                 {
                   c.summary
                 }
@@ -2322,7 +2322,7 @@ export default function Cotizador() {
 
             <div className="mt-5 border-t border-gray-200 pt-5 dark:border-white/10">
 
-              <p className="text-xs uppercase tracking-wide text-gray-400">
+              <p className="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300">
                 {
                   c.estimatedTotal
                 }
