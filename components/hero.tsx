@@ -1,6 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
 import Image from "next/image"
 
 import { useLanguage } from "./language-provider"
@@ -21,18 +20,7 @@ export default function Hero() {
 
         <div className="grid items-center gap-8 md:grid-cols-2">
 
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
+          <div
             className="flex max-w-xl flex-col space-y-6"
           >
 
@@ -54,26 +42,18 @@ export default function Hero() {
 
             <div className="pt-4">
 
-              <motion.a
+              <a
                 href="#cotizador"
-                whileHover={{
-                  scale:
-                    1.05,
-                }}
-                whileTap={{
-                  scale:
-                    0.95,
-                }}
-                className="inline-block rounded-md bg-gray-900 px-8 py-3 font-medium text-white transition-colors hover:bg-black"
+                className="inline-block rounded-md bg-gray-900 px-8 py-3 font-medium text-white transition-[color,background-color,transform] hover:bg-black md:hover:scale-105 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {t(
                   "hero-cta"
                 )}
-              </motion.a>
+              </a>
 
             </div>
 
-          </motion.div>
+          </div>
 
           <div className="flex justify-center">
 
