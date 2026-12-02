@@ -1,4 +1,5 @@
 import Link from "next/link"
+import ClientDetailTabs from "@/components/client-detail-tabs"
 
 import {
   ArchiveRestore,
@@ -366,7 +367,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-[#f5fafa] dark:bg-[#001219]">
-      <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
         <Link
           href="/admin/clientes"
           className="inline-flex items-center gap-2 text-sm font-medium text-[#0A9396] hover:underline"
@@ -375,7 +376,8 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
           Volver a clientes
         </Link>
 
-        {/* CLIENTE */}
+        <ClientDetailTabs
+          general={<div>        {/* CLIENTE */}
         <section className="mt-8 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] md:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
             <div className="flex min-w-0 flex-1 items-start gap-5">
@@ -383,10 +385,10 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
                 <img
                   src={profile.avatar_url}
                   alt=""
-                  className="h-20 w-20 shrink-0 rounded-full object-cover"
+                  className="h-12 w-12 sm:h-20 sm:w-20 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#0A9396]/10 text-[#0A9396]">
+                <div className="flex h-12 w-12 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full bg-[#0A9396]/10 text-[#0A9396]">
                   <UserRound className="h-8 w-8" />
                 </div>
               )}
@@ -401,7 +403,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
                   </span>
                 </div>
 
-                <h1 className="mt-1 truncate text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 className="mt-1 break-words text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                   {profile.full_name || "Sin nombre"}
                 </h1>
 
@@ -409,7 +411,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
                   {profile.email && (
                     <a
                       href={`mailto:${profile.email}`}
-                      className="inline-flex items-center gap-2 text-sm text-gray-500 transition hover:text-[#0A9396]"
+                      className="inline-flex max-w-full break-all items-center gap-2 text-sm text-gray-600 transition hover:text-[#0A9396]"
                     >
                       <Mail className="h-4 w-4" />
                       {profile.email}
@@ -504,8 +506,8 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
         </section>
 
         {/* MÉTRICAS */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+        <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
             <FolderOpen className="h-5 w-5 text-[#0A9396]" />
             <p className="mt-4 text-sm text-gray-500">Producciones</p>
             <p className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
@@ -513,15 +515,15 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
             <CircleDollarSign className="h-5 w-5 text-[#0A9396]" />
-            <p className="mt-4 text-sm text-gray-500">Facturado</p>
+            <p className="mt-4 text-sm text-gray-500">Valor de producciones</p>
             <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
               {formatCurrency(totalProductionValue)}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
             <Banknote className="h-5 w-5 text-emerald-600" />
             <p className="mt-4 text-sm text-gray-500">Cobrado</p>
             <p className="mt-1 text-2xl font-bold text-emerald-600">
@@ -529,7 +531,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
             <ReceiptText className="h-5 w-5 text-amber-600" />
             <p className="mt-4 text-sm text-gray-500">Saldo pendiente</p>
             <p
@@ -544,38 +546,47 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            Actividad del cliente
-          </h2>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-            {activity.map(({ label, date, detail, productionId, error }) => (
-              <div
-                key={label}
-                className="min-w-0 rounded-xl bg-[#f5fafa] p-4 dark:bg-white/5"
+        {/* ALERTAS */}
+        {(pendingInvoices > 0 || pendingRecoveries > 0) && (
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {pendingInvoices > 0 && (
+              <Link
+                href="/admin/finanzas"
+                className="rounded-3xl border border-amber-200 bg-amber-50 p-5 transition hover:border-amber-300 dark:border-amber-500/20 dark:bg-amber-500/10"
               >
-                <dt className="text-sm text-gray-600 dark:text-gray-300">
-                  {label}
-                </dt>
-                <dd className="mt-1 font-semibold text-gray-900 dark:text-white">
-                  {error ? "Datos no disponibles" : formatPortalActivity(date)}
-                </dd>
-                {productionId && (
-                  <dd className="mt-1 break-words text-sm">
-                    <Link
-                      href={`/admin/producciones/${productionId}`}
-                      className="text-[#0e5c6e] hover:underline dark:text-teal-300"
-                    >
-                      {detail}
-                    </Link>
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
-        </section>
+                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                  Facturación pendiente
+                </p>
+                <p className="mt-1 text-sm text-amber-700/80 dark:text-amber-300/80">
+                  {pendingInvoices}{" "}
+                  producción{pendingInvoices === 1 ? "" : "es"}{" "}
+                  pendiente{pendingInvoices === 1 ? "" : "s"}{" "}
+                  de facturar.
+                </p>
+              </Link>
+            )}
 
-        {/* PRODUCCIONES */}
+            {pendingRecoveries > 0 && (
+              <Link
+                href="/admin/recuperaciones"
+                className="rounded-3xl border border-amber-200 bg-amber-50 p-5 transition hover:border-amber-300 dark:border-amber-500/20 dark:bg-amber-500/10"
+              >
+                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                  Recuperaciones pendientes
+                </p>
+                <p className="mt-1 text-sm text-amber-700/80 dark:text-amber-300/80">
+                  Hay{" "}
+                  {pendingRecoveries}{" "}
+                  solicitud{pendingRecoveries === 1 ? "" : "es"}{" "}
+                  para revisar.
+                </p>
+              </Link>
+            )}
+          </div>
+        )}
+
+</div>}
+          productions={<div>        {/* PRODUCCIONES */}
         <section className="mt-6 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
           <div className="border-b border-gray-100 p-6 dark:border-white/10 md:p-8">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -702,46 +713,103 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
           )}
         </section>
 
-        {/* ALERTAS */}
-        {(pendingInvoices > 0 || pendingRecoveries > 0) && (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {pendingInvoices > 0 && (
-              <Link
-                href="/admin/finanzas"
-                className="rounded-3xl border border-amber-200 bg-amber-50 p-5 transition hover:border-amber-300 dark:border-amber-500/20 dark:bg-amber-500/10"
-              >
-                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                  Facturación pendiente
-                </p>
-                <p className="mt-1 text-sm text-amber-700/80 dark:text-amber-300/80">
-                  {pendingInvoices}{" "}
-                  producción{pendingInvoices === 1 ? "" : "es"}{" "}
-                  pendiente{pendingInvoices === 1 ? "" : "s"}{" "}
-                  de facturar.
-                </p>
-              </Link>
-            )}
-
-            {pendingRecoveries > 0 && (
-              <Link
-                href="/admin/recuperaciones"
-                className="rounded-3xl border border-amber-200 bg-amber-50 p-5 transition hover:border-amber-300 dark:border-amber-500/20 dark:bg-amber-500/10"
-              >
-                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                  Recuperaciones pendientes
-                </p>
-                <p className="mt-1 text-sm text-amber-700/80 dark:text-amber-300/80">
-                  Hay{" "}
-                  {pendingRecoveries}{" "}
-                  solicitud{pendingRecoveries === 1 ? "" : "es"}{" "}
-                  para revisar.
-                </p>
-              </Link>
-            )}
+</div>}
+          finance={<div>        {/* MÉTRICAS */}
+        <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
+            <FolderOpen className="h-5 w-5 text-[#0A9396]" />
+            <p className="mt-4 text-sm text-gray-500">Producciones</p>
+            <p className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
+              {allProductions.length}
+            </p>
           </div>
-        )}
 
-        {/* ACADEMY */}
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
+            <CircleDollarSign className="h-5 w-5 text-[#0A9396]" />
+            <p className="mt-4 text-sm text-gray-500">Valor de producciones</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+              {formatCurrency(totalProductionValue)}
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
+            <Banknote className="h-5 w-5 text-emerald-600" />
+            <p className="mt-4 text-sm text-gray-500">Cobrado</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-600">
+              {formatCurrency(totalCollected)}
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]">
+            <ReceiptText className="h-5 w-5 text-amber-600" />
+            <p className="mt-4 text-sm text-gray-500">Saldo pendiente</p>
+            <p
+              className={`mt-1 text-2xl font-bold ${
+                totalPending > 0
+                  ? "text-amber-600"
+                  : "text-gray-900 dark:text-white"
+              }`}
+            >
+              {formatCurrency(totalPending)}
+            </p>
+          </div>
+        </div>
+
+<p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Importes de producciones vinculadas, incluidas las compartidas. No equivalen necesariamente a deuda individual del cliente.</p><section className="mt-4 rounded-2xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#06222c]"><h2 className="text-lg font-bold">Pagos registrados</h2>{payments.length===0?<p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Sin pagos registrados.</p>:<div className="mt-3 divide-y divide-gray-200 dark:divide-white/10">{[...payments].sort((a,b)=>String(b.paid_at).localeCompare(String(a.paid_at))).map(payment=><Link key={payment.id} href={"/admin/producciones/"+payment.production_id} className="flex items-center justify-between gap-3 py-3 text-sm"><div className="min-w-0"><p className="break-words font-semibold">{allProductions.find(p=>p.id===payment.production_id)?.property_name||"Producción"}</p><p className="text-gray-600 dark:text-gray-300">{formatDate(payment.paid_at)} · {payment.payment_method||"Sin medio indicado"}</p></div><strong className="shrink-0">{formatCurrency(Number(payment.amount||0))}</strong></Link>)}</div>}</section>        <Link
+          href="/admin/finanzas"
+          className="mt-6 flex items-center justify-between rounded-3xl border border-gray-200/70 bg-white p-6 transition hover:border-[#0A9396]/40 dark:border-white/10 dark:bg-[#06222c]"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0A9396]/10 text-[#0A9396]">
+              <Banknote className="h-5 w-5" />
+            </div>
+
+            <div>
+              <p className="font-semibold text-gray-900 dark:text-white">
+                Ver finanzas generales
+              </p>
+              <p className="mt-1 text-sm text-gray-500">
+                Pagos, facturación y movimientos.
+              </p>
+            </div>
+          </div>
+
+          <ArrowRight className="h-5 w-5 text-[#0A9396]" />
+        </Link>
+</div>}
+          activity={<div>        <section className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Actividad del cliente
+          </h2>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            {activity.map(({ label, date, detail, productionId, error }) => (
+              <div
+                key={label}
+                className="min-w-0 rounded-xl bg-[#f5fafa] p-4 dark:bg-white/5"
+              >
+                <dt className="text-sm text-gray-600 dark:text-gray-300">
+                  {label}
+                </dt>
+                <dd className="mt-1 font-semibold text-gray-900 dark:text-white">
+                  {error ? "Datos no disponibles" : formatPortalActivity(date)}
+                </dd>
+                {productionId && (
+                  <dd className="mt-1 break-words text-sm">
+                    <Link
+                      href={`/admin/producciones/${productionId}`}
+                      className="text-[#0e5c6e] hover:underline dark:text-teal-300"
+                    >
+                      {detail}
+                    </Link>
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </section>
+
+</div>}
+          academy={<div>        {/* ACADEMY */}
         <section className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] md:p-8">
           <div className="flex items-center gap-3">
             <GraduationCap className="h-5 w-5 text-[#0A9396]" />
@@ -781,7 +849,8 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
           )}
         </section>
 
-        {/* RECUPERACIONES */}
+</div>}
+          recovery={<div>        {/* RECUPERACIONES */}
         <section className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] md:p-8">
           <div className="flex items-center gap-3">
             <ArchiveRestore className="h-5 w-5 text-[#0A9396]" />
@@ -829,27 +898,8 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
           )}
         </section>
 
-        <Link
-          href="/admin/finanzas"
-          className="mt-6 flex items-center justify-between rounded-3xl border border-gray-200/70 bg-white p-6 transition hover:border-[#0A9396]/40 dark:border-white/10 dark:bg-[#06222c]"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0A9396]/10 text-[#0A9396]">
-              <Banknote className="h-5 w-5" />
-            </div>
-
-            <div>
-              <p className="font-semibold text-gray-900 dark:text-white">
-                Ver finanzas generales
-              </p>
-              <p className="mt-1 text-sm text-gray-500">
-                Pagos, facturación y movimientos.
-              </p>
-            </div>
-          </div>
-
-          <ArrowRight className="h-5 w-5 text-[#0A9396]" />
-        </Link>
+</div>}
+        />
       </div>
     </main>
   )
