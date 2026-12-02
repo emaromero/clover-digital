@@ -1,4 +1,5 @@
 import Link from "next/link"
+import ClientPortalNavigation from "@/components/client-portal-navigation"
 import { redirect } from "next/navigation"
 
 import {
@@ -64,9 +65,10 @@ export default async function CuentaPerfilPage() {
     ""
 
   return (
-    <main className="min-h-screen bg-[#f5fafa] px-4 py-6 dark:bg-[#001219] sm:py-10 md:py-16">
+    <main className="min-h-screen bg-[#f5fafa] pb-[calc(6rem+env(safe-area-inset-bottom))] dark:bg-[#001219] md:pb-8">
 
-      <div className="mx-auto max-w-3xl">
+      <ClientPortalNavigation active="profile" />
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
 
         <Link
           href="/cuenta"

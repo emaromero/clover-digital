@@ -1,4 +1,6 @@
 import Link from "next/link"
+import ClientPortalNavigation from "@/components/client-portal-navigation"
+import { Coins, Plus, Camera } from "lucide-react"
 import { redirect } from "next/navigation"
 
 import {
@@ -49,7 +51,11 @@ const STATUS_CLASSES: Record<string, string> = {
     "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300",
 }
 
-export default async function CuentaPage() {
+export default async function CuentaPage({searchParams}: {searchParams: Promise<{view?:string;status?:string;q?:string}>}) {
+  const params = await searchParams
+  const showProductions = params.view === "producciones" || Boolean(params.status || params.q)
+  const filter = ["active","delivered","archived","shared"].includes(params.status || "") ? params.status : "all"
+  const search = (params.q || "").trim().toLowerCase()
   const supabase =
     await createClient()
 
@@ -428,7 +434,7 @@ if (
           </div>
 
           {production.property_address && (
-            <p className="mt-1 hidden text-sm text-gray-500 dark:text-gray-400 sm:block">
+            <p className="mt-1 break-words text-sm text-gray-600 dark:text-gray-300">
               {
                 production.property_address
               }
@@ -531,9 +537,9 @@ if (
 
           <Link
             href={`/producciones/${production.id}`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0A9396] hover:underline"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-4 py-2 text-sm font-semibold text-white sm:w-auto"
           >
-            Ver producción
+            {production.status === "delivered" && !archived ? "Ver material" : archived && production.status !== "cancelled" ? "Consultar producción" : "Ver producción"}
 
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -544,529 +550,40 @@ if (
     )
   }
 
-  return (
-    <main className="min-h-screen bg-[#f5fafa] px-4 py-6 dark:bg-[#001219] sm:py-10 md:py-16">
-      <PortalActivity />
-
-      <div className="mx-auto max-w-6xl">
-
-        {/* CABECERA */}
-        <section className="rounded-3xl border border-gray-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#06222c] sm:p-6 md:p-8">
-
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-
-            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-
-              {profileAvatar ? (
-                <img
-                  src={
-                    profileAvatar
-                  }
-                  alt={
-                    profileName
-                  }
-                  className="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
-                />
-              ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0A9396]/15 text-xl font-bold text-[#0A9396] sm:h-16 sm:w-16 sm:text-2xl">
-                  {profileName
-                    .charAt(0)
-                    .toUpperCase()}
-                </div>
-              )}
-
-              <div className="min-w-0">
-
-                <p className="text-xs font-semibold text-[#0A9396] sm:text-sm">
-                  Portal Clover
-                </p>
-
-                <h1 className="mt-0.5 truncate text-2xl font-bold text-gray-900 dark:text-white sm:mt-1 sm:text-3xl md:text-4xl">
-                  Hola,{" "}
-                  {
-                    firstName
-                  }
-                </h1>
-
-                <p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-                  {
-                    user.email
-                  }
-                </p>
-
-              </div>
-
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A9396]/20 bg-[#0A9396]/10 px-3 py-2.5 text-sm font-semibold text-[#0A9396] transition hover:bg-[#0A9396]/15 sm:col-span-1 sm:px-4"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-
-                  Administrar
-                </Link>
-              )}
-
-              <Link
-                href="/cuenta/perfil"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5 sm:px-4"
-              >
-                <UserRound className="h-4 w-4" />
-
-                Mi perfil
-              </Link>
-
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center rounded-xl border border-gray-200 px-3 py-2.5 text-center text-sm font-medium text-gray-600 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5 sm:px-4"
-              >
-                Volver a Clover Digital
-              </Link>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {invitaEnabled && (
-          <section aria-label="Clover Invita" className="mt-6 rounded-3xl border border-[#0A9396]/20 bg-white p-5 dark:border-[#0A9396]/25 dark:bg-[#06222c] sm:mt-8 sm:p-7">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0A9396]/10 text-[#0A9396]">
-                  <Gift className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#0A9396]">Beneficios Clover</p>
-                  <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">¡Recomendá Clover y ganan los dos!</h2>
-                  <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                    Tu invitado obtiene un 15% OFF en su primera producción (hasta $15.000) y vos ganás $10.000 de crédito al completarse la contratación.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/rewards"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#001219]"
-              >
-                Invitar a un colega
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {/* PRODUCCIONES */}
-        <section
-          id="producciones"
-          className="mt-6 sm:mt-8"
-        >
-
-          <div>
-
-            <p className="text-xs font-semibold text-[#0A9396] sm:text-sm">
-              Clover Digital
-            </p>
-
-            <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-              Mis producciones
-            </h2>
-
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Consultá tus trabajos, estados de pago y entregas desde un solo lugar.
-            </p>
-
-          </div>
-
-          {/* RESUMEN */}
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-4">
-
-            <div className="rounded-2xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c] sm:rounded-3xl sm:p-5">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0A9396]/10 text-[#0A9396] sm:h-10 sm:w-10">
-                <FolderOpen className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-
-              <p className="mt-3 text-xs text-gray-500 sm:mt-4 sm:text-sm">
-                Producciones
-              </p>
-
-              <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-white sm:mt-1 sm:text-3xl">
-                {
-                  totalProductions
-                }
-              </p>
-
-            </div>
-
-            <div className="rounded-2xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c] sm:rounded-3xl sm:p-5">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300 sm:h-10 sm:w-10">
-                <Clock3 className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-
-              <p className="mt-3 text-xs text-gray-500 sm:mt-4 sm:text-sm">
-                En curso
-              </p>
-
-              <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-white sm:mt-1 sm:text-3xl">
-                {
-                  activeProductions.length
-                }
-              </p>
-
-            </div>
-
-            <div className="rounded-2xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c] sm:rounded-3xl sm:p-5">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 sm:h-10 sm:w-10">
-                <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-
-              <p className="mt-3 text-xs text-gray-500 sm:mt-4 sm:text-sm">
-                Disponibles
-              </p>
-
-              <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-white sm:mt-1 sm:text-3xl">
-                {
-                  deliveredProductions.length
-                }
-              </p>
-
-            </div>
-
-            <div className="rounded-2xl border border-gray-200/70 bg-white p-4 dark:border-white/10 dark:bg-[#06222c] sm:rounded-3xl sm:p-5">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300 sm:h-10 sm:w-10">
-                <Archive className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-
-              <p className="mt-3 text-xs text-gray-500 sm:mt-4 sm:text-sm">
-                Historial
-              </p>
-
-              <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-white sm:mt-1 sm:text-3xl">
-                {
-                  archivedProductions.length
-                }
-              </p>
-
-            </div>
-
-          </div>
-
-          {totalProductions ===
-          0 ? (
-            <div className="mt-4 rounded-3xl border border-gray-200/70 bg-white p-7 text-center dark:border-white/10 dark:bg-[#06222c] sm:mt-5 sm:p-10">
-
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A9396]/10 text-[#0A9396] sm:h-14 sm:w-14">
-                <FolderOpen className="h-5 w-5 sm:h-6 sm:w-6" />
-              </div>
-
-              <h3 className="mt-4 font-semibold text-gray-900 dark:text-white">
-                Todavía no tenés producciones
-              </h3>
-
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 dark:text-gray-400">
-                Cuando realices una producción con Clover Digital, vas a poder consultar desde acá su estado, entrega y material disponible.
-              </p>
-
-            </div>
-          ) : (
-            <>
-
-              {/* EN CURSO */}
-              {activeProductions.length >
-                0 && (
-                <section className="mt-4 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c] sm:mt-5">
-
-                  <div className="border-b border-gray-100 p-4 dark:border-white/10 sm:p-6">
-
-                    <div className="flex items-start gap-3">
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300 sm:h-10 sm:w-10">
-                        <Clock3 className="h-4 w-4 sm:h-5 sm:w-5" />
-                      </div>
-
-                      <div>
-
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
-                          En curso
-                        </h3>
-
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                          Producciones confirmadas, realizadas o en edición.
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  <div className="divide-y divide-gray-100 dark:divide-white/10">
-
-                    {activeProductions.map(
-                      (
-                        production
-                      ) => (
-                        <ProductionCard
-                          key={
-                            production.id
-                          }
-                          production={
-                            production
-                          }
-                        />
-                      )
-                    )}
-
-                  </div>
-
-                </section>
-              )}
-
-              {/* ENTREGADAS */}
-              {deliveredProductions.length >
-                0 && (
-                <section className="mt-4 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c] sm:mt-5">
-
-                  <div className="border-b border-gray-100 p-4 dark:border-white/10 sm:p-6">
-
-                    <div className="flex items-start gap-3">
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 sm:h-10 sm:w-10">
-                        <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                      </div>
-
-                      <div>
-
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
-                          Entregadas
-                        </h3>
-
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                          Material disponible para consultar y descargar.
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  <div className="divide-y divide-gray-100 dark:divide-white/10">
-
-                    {deliveredProductions.map(
-                      (
-                        production
-                      ) => (
-                        <ProductionCard
-                          key={
-                            production.id
-                          }
-                          production={
-                            production
-                          }
-                        />
-                      )
-                    )}
-
-                  </div>
-
-                </section>
-              )}
-
-              {/* HISTORIAL */}
-              {archivedProductions.length >
-                0 && (
-                <section className="mt-4 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c] sm:mt-5">
-
-                  <div className="border-b border-gray-100 p-4 dark:border-white/10 sm:p-6">
-
-                    <div className="flex items-start gap-3">
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300 sm:h-10 sm:w-10">
-                        <Archive className="h-4 w-4 sm:h-5 sm:w-5" />
-                      </div>
-
-                      <div>
-
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
-                          Archivadas e historial
-                        </h3>
-
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                          Entregas vencidas y producciones canceladas.
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  <div className="divide-y divide-gray-100 dark:divide-white/10">
-
-                    {archivedProductions.map(
-                      (
-                        production
-                      ) => (
-                        <ProductionCard
-                          key={
-                            production.id
-                          }
-                          production={
-                            production
-                          }
-                          archived={
-                            true
-                          }
-                        />
-                      )
-                    )}
-
-                  </div>
-
-                </section>
-              )}
-
-            </>
-          )}
-
-        </section>
-
-        {/* PRODUCCIONES COMPARTIDAS: solo lectura, sin importes ni pagos */}
-        {sharedProductions.length > 0 && (
-          <section className="mt-6 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c] sm:mt-8">
-            <div className="border-b border-gray-100 p-4 dark:border-white/10 sm:p-6">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                Compartidas conmigo
-              </h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Producciones de colegas que consultaste mediante un enlace privado.
-              </p>
-            </div>
-            <div className="divide-y divide-gray-100 dark:divide-white/10">
-              {sharedProductions.map((shared) => (
-                <div key={shared.share_token} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 dark:text-white">
-                      {shared.property_name}
-                    </p>
-                    {shared.property_address && (
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {shared.property_address}
-                      </p>
-                    )}
-                    <p className="mt-1 text-xs text-gray-400">
-                      Acceso de solo lectura · Disponible hasta {formatDate(shared.expires_at)}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/compartida/${shared.share_token}`}
-                    className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#0A9396] hover:underline"
-                  >
-                    Abrir producción <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {sharedProductionError && (
-          <p className="mt-4 text-xs text-gray-400">
-            No se pudieron consultar las producciones compartidas.
-          </p>
-        )}
-
-        {/* ACADEMY */}
-        <section id="academy" className="mt-6 sm:mt-8">
-
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6 md:p-8">
-
-            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-6">
-
-              <div className="flex items-start gap-3 sm:gap-4">
-
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0A9396]/10 text-[#0A9396] sm:h-12 sm:w-12 sm:rounded-2xl">
-                  <GraduationCap className="h-5 w-5 sm:h-6 sm:w-6" />
-                </div>
-
-                <div>
-
-                  <p className="text-xs font-semibold text-[#0A9396] sm:text-sm">
-                    Clover Academy
-                  </p>
-
-                  <h2 className="mt-1 text-lg font-bold text-gray-900 dark:text-white sm:text-xl">
-                    Tus cursos
-                  </h2>
-
-                  {activeEnrollments.length >
-                  0 ? (
-                    <p className="mt-1.5 max-w-2xl text-xs text-gray-500 dark:text-gray-400 sm:mt-2 sm:text-sm">
-
-                      Tenés{" "}
-
-                      <strong className="font-semibold text-gray-700 dark:text-gray-200">
-                        {
-                          activeEnrollments.length
-                        }
-                      </strong>{" "}
-
-                      {activeEnrollments.length ===
-                      1
-                        ? "curso activo"
-                        : "cursos activos"}
-                      .
-
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 max-w-2xl text-xs leading-5 text-gray-500 dark:text-gray-400 sm:mt-2 sm:text-sm">
-                      Cuando tengas acceso a un curso de Clover Academy, vas a poder entrar desde acá.
-                    </p>
-                  )}
-
-                </div>
-
-              </div>
-
-              {activeEnrollments.length >
-                0 && (
-                <Link
-                  href="/academy"
-                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#001219] sm:w-auto sm:py-3"
-                >
-                  Ir a Academy
-
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              )}
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* CIERRE */}
-        <div className="mt-8 flex flex-col items-center gap-3 border-t border-gray-200/70 pt-6 dark:border-white/10 sm:mt-10 sm:gap-4 sm:pt-8">
-
-          <LogoutButton />
-
-          <p className="text-xs text-gray-400">
-            Portal privado · Clover Digital
-          </p>
-
-        </div>
-
-      </div>
-
-    </main>
-  )
+  const {data: coinData} = await supabase.rpc("clover_coin_dashboard")
+  const coins = coinData && typeof coinData==="object" && !Array.isArray(coinData) && coinData.enabled===true && typeof coinData.available==="number" ? coinData.available : null
+  const panel = "rounded-2xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#06222c] sm:p-5"
+  const muted = "text-sm text-gray-600 dark:text-gray-300"
+  const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-4 py-3 text-sm font-semibold text-white"
+  const match = (p:{property_name:string;property_address:string|null}) => !search || [p.property_name,p.property_address].filter(Boolean).join(" ").toLowerCase().includes(search)
+  const groups = [{id:"active",title:"En curso",rows:activeProductions},{id:"delivered",title:"Entregadas",rows:deliveredProductions},{id:"archived",title:"Historial",rows:archivedProductions}]
+  const latest = deliveredProductions[0] || activeProductions[0] || archivedProductions[0]
+  const navLink = (status:string) => "/cuenta?"+new URLSearchParams({view:"producciones",status,q:params.q||""}).toString()+"#producciones"
+  return <main className="min-h-screen bg-[#f5fafa] pb-[calc(6rem+env(safe-area-inset-bottom))] text-gray-900 dark:bg-[#001219] dark:text-white md:pb-8">
+    <PortalActivity />
+    <ClientPortalNavigation active={showProductions?"productions":"home"}/>
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">{profileAvatar?<img src={profileAvatar} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover"/>:<span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e6f3f3] font-bold text-[#005f73] dark:bg-[#103b46] dark:text-teal-200">{profileName.charAt(0).toUpperCase()}</span>}<div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-[#0e5c6e] dark:text-teal-300">Portal Clover</p><h1 className="break-words text-2xl font-bold sm:text-3xl">{showProductions?"Mis producciones":"¡Hola, "+firstName+"!"}</h1></div></div>
+        {isAdmin&&<Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl border border-gray-300 px-3 text-sm font-semibold dark:border-white/20"><ShieldCheck className="h-4 w-4"/>Administrar</Link>}
+      </header>
+      {!showProductions&&<>
+        <p className={muted}>Tu material, tus producciones y tus beneficios, en un solo lugar.</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[{label:"Producciones",value:totalProductions,Icon:Camera,href:navLink("all")},{label:"Entregadas disponibles",value:deliveredProductions.length,Icon:FolderOpen,href:navLink("delivered")},{label:"En curso",value:activeProductions.length,Icon:Clock3,href:navLink("active")},{label:"Clover Coins",value:coins===null?"Ver":coins.toLocaleString("es-AR"),Icon:Coins,href:"/rewards"}].map(({label,value,Icon,href})=><Link key={label} href={href} className={panel}><Icon className="mb-2 h-5 w-5 text-[#0e5c6e] dark:text-teal-300"/><p className="text-xs text-gray-600 dark:text-gray-300">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></Link>)}</div>
+        <section className="space-y-3"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Producción destacada</h2><Link href={navLink("all")} className="text-sm font-semibold text-[#0e5c6e] dark:text-teal-300">Ver todas</Link></div>{latest?<div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]"><div className="flex items-center gap-3 bg-[#0e5c6e] p-4 text-white"><Camera className="h-7 w-7"/><span className="font-semibold">{latest.status==="delivered"&&!archivedProductions.includes(latest)?"Tu entrega está lista":"Tu producción"}</span></div><ProductionCard production={latest} archived={archivedProductions.includes(latest)}/></div>:<p className={panel+" "+muted}>Todavía no tenés producciones asignadas.</p>}</section>
+        {sharedProductions.length>0&&<Link href={navLink("shared")} className={panel+" flex items-center justify-between gap-3"}><div><p className="font-semibold">Compartidas conmigo</p><p className={muted}>{sharedProductions.length} producciones compartidas</p></div><ArrowRight className="h-5 w-5"/></Link>}
+        {sharedProductionError&&<p className={muted}>No se pudieron consultar las producciones compartidas.</p>}
+        {invitaEnabled&&<section className={panel+" space-y-3"}><div className="flex items-center gap-2"><Gift className="h-5 w-5 text-[#0e5c6e] dark:text-teal-300"/><h2 className="font-bold">Clover Invita</h2></div><p className={muted}>Tu invitado obtiene un 15% OFF en su primera producción (hasta $15.000) y vos ganás $10.000 de crédito al completarse la contratación.</p><Link href="/rewards" className={primary}>Invitar a un colega <ArrowRight className="h-4 w-4"/></Link></section>}
+        <section id="academy" className={panel+" flex flex-wrap items-center gap-3"}><GraduationCap className="h-6 w-6 text-[#0e5c6e] dark:text-teal-300"/><div className="min-w-0 flex-1"><h2 className="font-bold">Clover Academy</h2><p className={muted}>{activeEnrollments.length?activeEnrollments.length+" curso(s) activo(s)":"Tus cursos aparecerán cuando tengas acceso."}</p></div>{activeEnrollments.length>0&&<Link href="/academy" className="text-sm font-semibold text-[#0e5c6e] dark:text-teal-300">Ir a Academy</Link>}</section>
+        <Link href="/#cotizador" className={primary+" w-full"}><Plus className="h-5 w-5"/>Solicitar una nueva producción</Link>
+      </>}
+      {showProductions&&<section id="producciones" className="scroll-mt-24 space-y-4">
+        <form method="get" action="/cuenta#producciones" className="flex flex-wrap gap-2"><input type="hidden" name="view" value="producciones"/><input type="hidden" name="status" value={filter}/><input aria-label="Buscar producción" name="q" defaultValue={params.q||""} placeholder="Buscar propiedad o dirección" className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 text-sm dark:border-white/20 dark:bg-[#06222c]"/><button className={primary}>Buscar</button></form>
+        <div className="flex flex-wrap gap-2">{[{id:"all",title:"Todas"},{id:"active",title:"En curso"},{id:"delivered",title:"Entregadas"},{id:"archived",title:"Historial"},{id:"shared",title:"Compartidas"}].map(item=><Link key={item.id} href={navLink(item.id)} scroll={false} aria-current={filter===item.id?"true":undefined} className={"rounded-xl px-3 py-2 text-xs font-semibold "+(filter===item.id?"bg-[#0e5c6e] text-white":"border border-gray-300 dark:border-white/20")}>{item.title}</Link>)}</div>
+        {groups.filter(g=>filter==="all"||g.id===filter).map(g=>{const rows=g.rows.filter(match);return <section key={g.id} className="space-y-2"><h2 className="text-lg font-bold">{g.title} <span className="text-sm font-normal text-gray-600 dark:text-gray-300">({rows.length})</span></h2>{rows.length===0?<p className={panel+" "+muted}>No hay producciones en esta sección.</p>:<div className="divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-[#06222c]">{rows.map(production=><ProductionCard key={production.id} production={production} archived={g.id==="archived"}/>)}</div>}</section>})}
+        {(filter==="all"||filter==="shared")&&<section className="space-y-2"><h2 className="text-lg font-bold">Compartidas conmigo</h2>{sharedProductionError?<p className={muted}>No se pudieron consultar las producciones compartidas.</p>:sharedProductions.filter(match).length===0?<p className={panel+" "+muted}>No hay producciones compartidas para mostrar.</p>:sharedProductions.filter(match).map(shared=><article key={shared.share_token} className={panel+" space-y-2"}><h3 className="font-semibold">{shared.property_name}</h3><p className={muted}>{shared.property_address}</p><p className={muted}>Solo lectura · Disponible hasta {formatDate(shared.expires_at)}</p><Link href={"/compartida/"+shared.share_token} className={primary}>Abrir producción <ArrowRight className="h-4 w-4"/></Link></article>)}</section>}
+      </section>}
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-white/10"><Link href="/" className="text-xs font-medium text-[#0e5c6e] dark:text-teal-300">Volver a Clover Digital</Link><LogoutButton/></footer>
+    </div>
+  </main>
 }

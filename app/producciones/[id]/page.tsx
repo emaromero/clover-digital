@@ -1,5 +1,7 @@
 
 import Link from "next/link"
+import ClientPortalNavigation from "@/components/client-portal-navigation"
+import ClientProductionProgress from "@/components/client-production-progress"
 import {
   notFound,
   redirect,
@@ -217,13 +219,14 @@ export default async function ProductionDetailPage({
     )
 
   return (
-    <main className="min-h-screen bg-[#f5fafa] px-4 py-6 dark:bg-[#001219] sm:py-10 md:py-16">
+    <main className="min-h-screen bg-[#f5fafa] pb-[calc(6rem+env(safe-area-inset-bottom))] dark:bg-[#001219] md:pb-8">
       <PortalActivity productionId={production.id} />
+      <ClientPortalNavigation active="productions" />
 
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
 
         <Link
-          href="/cuenta#producciones"
+          href="/cuenta?view=producciones#producciones"
           className="inline-flex items-center gap-2 text-sm font-medium text-[#0A9396] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -378,6 +381,7 @@ export default async function ProductionDetailPage({
 
         </section>
 
+        <ClientProductionProgress status={production.status} archived={Boolean(isArchived)} />
         {/* ENTREGA */}
         <section className="mt-5 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:mt-8 sm:p-6 md:p-8">
 
@@ -465,9 +469,9 @@ export default async function ProductionDetailPage({
 
             </div>
           ) : (
-            <div className="mt-5 space-y-3 sm:mt-6">
+            <div className="mt-5 grid gap-3 sm:mt-6">
 
-              {availableFiles.map((file) => {
+              {[...availableFiles].sort((a,b)=>{const order=["full_delivery","photos","branded_photos","horizontal_video","vertical_video","talking_reel","drone","wetransfer","other"];return (order.indexOf(a.file_type)<0?99:order.indexOf(a.file_type))-(order.indexOf(b.file_type)<0?99:order.indexOf(b.file_type))}).map((file) => {
                 const isWeTransfer =
                   file.file_type === "wetransfer"
 
@@ -503,7 +507,7 @@ export default async function ProductionDetailPage({
                         <div className="flex flex-wrap items-center gap-2">
 
                           <p className="break-words text-sm font-semibold text-gray-900 dark:text-white sm:text-base">
-                            {file.label}
+                            {file.label || "Material audiovisual"}
                           </p>
 
                           {isWeTransfer && (

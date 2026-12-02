@@ -1,4 +1,5 @@
 import Link from "next/link"
+import ClientPortalNavigation from "@/components/client-portal-navigation"
 import { redirect } from "next/navigation"
 import { ArrowLeft, ChevronDown, Coins, Gift } from "lucide-react"
 import CloverCoins from "@/components/clover-coins"
@@ -16,8 +17,9 @@ export default async function RewardsPage() {
   if (!user) redirect("/ingresar?next=%2Frewards")
 
   return (
-    <main className="min-h-screen bg-[#f4f9f9] px-4 py-7 dark:bg-[#001219] sm:py-10">
-      <div className="mx-auto max-w-2xl">
+    <main className="min-h-screen bg-[#f4f9f9] pb-[calc(6rem+env(safe-area-inset-bottom))] dark:bg-[#001219] md:pb-8">
+      <ClientPortalNavigation active="benefits" />
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         <Link
           href="/cuenta"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#0A9396] transition hover:opacity-75"
@@ -37,7 +39,7 @@ export default async function RewardsPage() {
         </header>
 
         <div className="space-y-3">
-          <details className="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-[#06222c]">
+          <details open className="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-[#06222c]">
             <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef8f8] text-[#0A9396] dark:bg-[#0a343d]">
                 <Coins className="h-5 w-5" aria-hidden="true" />
