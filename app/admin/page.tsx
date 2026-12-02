@@ -12,7 +12,9 @@ const dateKey = (value: string | null | undefined) => {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ""
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(date)
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date)
+  const part = (type: string) => parts.find(p => p.type === type)?.value || ""
+  return [part("year"), part("month"), part("day")].join("-")
 }
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ month?: string; year?: string }> }) {
@@ -71,7 +73,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const produced = monthRows.reduce((sum, p) => sum + Number(p.total_amount || 0), 0)
   const collected = payments.filter(p => dateKey(p.paid_at).startsWith(period + "-")).reduce((sum, p) => sum + Number(p.amount || 0), 0)
   const pending = monthRows.reduce((sum, p) => sum + balance(p), 0)
-  const allPending = productions.filter(p => balance(p) > 0)
+  const periodPending = monthRows.filter(p => balance(p) > 0)
   const pendingDelivery = productions.filter(p => p.status === "editing" || p.status === "completed")
   const pendingInvoices = monthRows.filter(p => p.invoice_status === "pending")
   const upcoming = productions.filter(p => p.status === "confirmed" && dateKey(p.production_date) >= now).sort((a,b) => dateKey(a.production_date).localeCompare(dateKey(b.production_date)))
@@ -93,7 +95,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   ]
   const alerts = [
     { label: "Producciones por editar o entregar · histórico", value: display(productionOK, pendingDelivery.length), Icon: Clapperboard, href: "/admin/producciones" },
-    { label: "Producciones con saldo pendiente · histórico", value: display(financeOK, allPending.length), Icon: CircleDollarSign, href: "/admin/finanzas" + query + "&filter=pending_balance" },
+    { label: "Producciones con saldo pendiente · período", value: display(financeOK, periodPending.length), Icon: CircleDollarSign, href: "/admin/finanzas" + query + "&filter=pending_balance" },
     { label: "Facturas pendientes · período", value: display(productionOK, pendingInvoices.length), Icon: ReceiptText, href: "/admin/finanzas" + query + "&filter=invoice_pending" },
     { label: "Recuperaciones pendientes o en revisión", value: display(!recoveryResult.error, recoveryResult.count || 0), Icon: ArchiveRestore, href: "/admin/recuperaciones" },
   ]
