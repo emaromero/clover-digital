@@ -1,16 +1,8 @@
 "use client"
 
-import {
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { useRef, useState, type ReactNode } from "react"
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, MapPin, Clock, UserRound, Sparkles, MessageCircle, Building2, House, Warehouse } from "lucide-react"
 
 import { useLanguage } from "./language-provider"
 import { trackEvent } from "@/lib/analytics"
@@ -234,7 +226,7 @@ const COPY = {
       "Zona base · sin costo adicional",
 
     zoneOutside:
-  "Fuera de Corredor Norte y CABA",
+  "Fuera de nuestra zona de cobertura",
 
     zoneOutsideDesc:
       "Viáticos desde $20.000",
@@ -518,7 +510,7 @@ const COPY = {
       "Base service area · no additional charge",
 
     zoneOutside:
-  "Outside North Corridor and CABA",
+  "Outside our service area",
 
     zoneOutsideDesc:
       "Travel fee from ARS 20,000",
@@ -647,1701 +639,226 @@ const COPY = {
   },
 }
 
-const money =
-  (
-    value: number
-  ) =>
-    "$ " +
-    value.toLocaleString(
-      "es-AR"
-    )
 
-const optBase =
-  "relative w-full rounded-2xl border-2 p-4 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e5c6e] md:p-5"
+const money = (n: number) => "$" + n.toLocaleString("es-AR")
+const prices: Record<ExtraId, number> = { drone_standard: DRONE_ESTANDAR, drone_integral: DRONE_INTEGRAL, reel: REEL_HABLADO, vert: VIDEO_VERTICAL }
+const deliveryPrices: Record<EntregaId, number> = { "72": 0, "36": ENTREGA_36, "24": ENTREGA_24 }
+const field = "mt-1 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5c6e] dark:border-gray-600 dark:bg-[#001219] dark:text-white"
+const primary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-3 font-semibold text-white hover:bg-[#004e64] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e5c6e] disabled:opacity-50"
+const muted = "text-sm text-gray-600 dark:text-gray-300"
+const panel = "rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-600 dark:bg-[#06222c] md:p-6"
 
-const optOff =
-  "border-gray-200 bg-white text-gray-800 hover:border-[#0e5c6e]/50 dark:border-gray-700 dark:bg-[#06222c] dark:text-gray-100"
-
-const optOn =
-  "border-[#0e5c6e] bg-[#0e5c6e] text-white shadow-sm"
+function Option({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" aria-pressed={selected} onClick={onClick} className={"flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e5c6e] " + (selected ? "border-[#0e5c6e] bg-[#edf7f7] dark:border-[#72c5d4] dark:bg-[#103b46]" : "border-gray-200 bg-white hover:border-[#0e5c6e] dark:border-gray-600 dark:bg-[#06222c]")}>
+    <span className="min-w-0 flex-1">{children}</span>
+    <span aria-hidden="true" className={"mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border " + (selected ? "border-[#0e5c6e] bg-[#0e5c6e] text-white dark:border-[#72c5d4]" : "border-gray-500")}>{selected && <Check className="h-3.5 w-3.5" />}</span>
+  </button>
+}
 
 export default function Cotizador() {
-  const {
-    language,
-  } =
-    useLanguage()
-
-  const c =
-    COPY[
-      language
-    ]
-
-  const topRef =
-    useRef<HTMLDivElement | null>(
-      null
-    )
-
-  const [
-    step,
-    setStep,
-  ] =
-    useState(
-      1
-    )
-
-  const [
-    tipo,
-    setTipo,
-  ] =
-    useState<
-      number |
-      null
-    >(
-      null
-    )
-
-  const [
-    paq,
-    setPaq,
-  ] =
-    useState<
-      number |
-      null
-    >(
-      null
-    )
-
-  const [
-    extras,
-    setExtras,
-  ] =
-    useState<
-      Record<
-        ExtraId,
-        boolean
-      >
-    >({
-      drone_standard:
-        false,
-
-      drone_integral:
-        false,
-
-      reel:
-        false,
-
-      vert:
-        false,
-    })
-
-  const [
-    zona,
-    setZona,
-  ] =
-    useState<
-      ZonaId |
-      null
-    >(
-      null
-    )
-
-  const [
-    entrega,
-    setEntrega,
-  ] =
-    useState<EntregaId>(
-      "72"
-    )
-
-  const [
-    hora,
-    setHora,
-  ] =
-    useState<
-      HoraId |
-      null
-    >(
-      null
-    )
-
-  const [
-    warning,
-    setWarning,
-  ] =
-    useState(
-      ""
-    )
-
-  const [
-    f,
-    setF,
-  ] =
-    useState({
-      nombre:
-        "",
-
-      empresa:
-        "",
-
-      dir:
-        "",
-
-      fecha:
-        "",
-    })
-
-  const toggleExtra =
-    (
-      id: ExtraId
-    ) => {
-      setExtras(
-        (
-          current
-        ) => {
-          if (
-            id ===
-            "drone_standard"
-          ) {
-            return {
-              ...current,
-
-              drone_standard:
-                !current.drone_standard,
-
-              drone_integral:
-                false,
-            }
-          }
-
-          if (
-            id ===
-            "drone_integral"
-          ) {
-            return {
-              ...current,
-
-              drone_standard:
-                false,
-
-              drone_integral:
-                !current.drone_integral,
-            }
-          }
-
-          return {
-            ...current,
-
-            [id]:
-              !current[
-                id
-              ],
-          }
-        }
-      )
-
-      setWarning(
-        ""
-      )
-    }
-
-  const lineasServicio =
-    useMemo(
-      () => {
-        const lineas: [
-          string,
-          number,
-        ][] = []
-
-        if (
-          tipo !==
-            null &&
-          paq !==
-            null
-        ) {
-          lineas.push([
-            `${c.tipos[tipo].n} · ${c.paquetes[paq].n}`,
-
-            PRECIOS_TIPOS[
-              tipo
-            ][
-              paq
-            ],
-          ])
-        }
-
-        if (
-          extras
-            .drone_standard
-        ) {
-          lineas.push([
-            c.extras[0]
-              .n,
-
-            DRONE_ESTANDAR,
-          ])
-        }
-
-        if (
-          extras
-            .drone_integral
-        ) {
-          lineas.push([
-            c.extras[1]
-              .n,
-
-            DRONE_INTEGRAL,
-          ])
-        }
-
-        if (
-          extras.reel
-        ) {
-          lineas.push([
-            c.extras[2]
-              .n,
-
-            REEL_HABLADO,
-          ])
-        }
-
-        if (
-          extras.vert
-        ) {
-          lineas.push([
-            c.extras[3]
-              .n,
-
-            VIDEO_VERTICAL,
-          ])
-        }
-
-        return lineas
-      },
-      [
-        tipo,
-        paq,
-        extras,
-        c,
-      ]
-    )
-
-  const hasService =
-    lineasServicio.length >
-    0
-
-  const resumen =
-    useMemo(
-      () => {
-        const lineas: [
-          string,
-          number,
-        ][] = [
-          ...lineasServicio,
-        ]
-
-        if (
-          zona ===
-          "dentro"
-        ) {
-          lineas.push([
-            c.zoneInside,
-            0,
-          ])
-        }
-
-        if (
-          zona ===
-          "fuera"
-        ) {
-          lineas.push([
-            c.travelSummary,
-            VIATICO_BASE,
-          ])
-        }
-
-        if (
-          hasService
-        ) {
-          if (
-            entrega ===
-            "72"
-          ) {
-            lineas.push([
-              c.standardDeliverySummary,
-              0,
-            ])
-          }
-
-          if (
-            entrega ===
-            "36"
-          ) {
-            lineas.push([
-              c.priorityDeliverySummary,
-              ENTREGA_36,
-            ])
-          }
-
-          if (
-            entrega ===
-            "24"
-          ) {
-            lineas.push([
-              c.expressDeliverySummary,
-              ENTREGA_24,
-            ])
-          }
-        }
-
-        return lineas
-      },
-      [
-        lineasServicio,
-        zona,
-        entrega,
-        hasService,
-        c,
-      ]
-    )
-
-  const total =
-    resumen.reduce(
-      (
-        acumulado,
-        linea
-      ) =>
-        acumulado +
-        linea[1],
-      0
-    )
-
-  const zonaTexto =
-    zona ===
-      "dentro"
-      ? c.zoneInside
-      : zona ===
-          "fuera"
-        ? c.zoneOutside
-        : c.toCoordinate
-
-  const entregaTexto =
-    entrega ===
-      "72"
-      ? c.standardDeliverySummary
-      : entrega ===
-          "36"
-        ? c.priorityDeliverySummary
-        : c.expressDeliverySummary
-
-  const horaTexto =
-    hora !==
-    null
-      ? c.horas[
-          hora
-        ]
-      : c.toCoordinate
-
-  const scrollToStep =
-    () => {
-      window.setTimeout(
-        () => {
-          topRef.current
-            ?.scrollIntoView({
-              behavior:
-                "smooth",
-
-              block:
-                "start",
-            })
-        },
-        60
-      )
-    }
-
-  const goNext =
-    () => {
-      setWarning(
-        ""
-      )
-
-      if (
-        step ===
-          1 &&
-        tipo ===
-          null
-      ) {
-        setWarning(
-          c.selectProperty
-        )
-
-        return
-      }
-
-      if (
-        step ===
-          2 &&
-        !hasService
-      ) {
-        setWarning(
-          c.selectService
-        )
-
-        return
-      }
-
-      if (
-        step ===
-          3 &&
-        zona ===
-          null
-      ) {
-        setWarning(
-          c.selectZone
-        )
-
-        return
-      }
-
-      setStep(
-        (
-          current
-        ) =>
-          Math.min(
-            current +
-              1,
-            4
-          )
-      )
-
-      scrollToStep()
-    }
-
-  const goBack =
-    () => {
-      setWarning(
-        ""
-      )
-
-      setStep(
-        (
-          current
-        ) =>
-          Math.max(
-            current -
-              1,
-            1
-          )
-      )
-
-      scrollToStep()
-    }
-
-  const jumpToPreviousStep =
-    (
-      number: number
-    ) => {
-      if (
-        number >=
-        step
-      ) {
-        return
-      }
-
-      setWarning(
-        ""
-      )
-
-      setStep(
-        number
-      )
-
-      scrollToStep()
-    }
-
-  const enviar =
-    () => {
-      if (
-        !hasService ||
-        zona ===
-          null
-      ) {
-        return
-      }
-
-      const detalle =
-        resumen
-          .map(
-            (
-              linea
-            ) =>
-              `• ${linea[0]}: ${
-                linea[1] ===
-                0
-                  ? c.included
-                  : money(
-                      linea[1]
-                    )
-              }`
-          )
-          .join(
-            "\n"
-          )
-
-      const notaViatico =
-        zona ===
-        "fuera"
-          ? `\n\n${c.travelWhatsappNote}`
-          : ""
-
-      const msg =
-        `${c.whatsappHello}\n\n` +
-        `${detalle}` +
-        `\n\n${c.whatsappTotal}: ${money(
-          total
-        )}` +
-        `\n${c.whatsappName}: ${
-          f.nombre ||
-          "-"
-        }` +
-        `\n${c.whatsappCompany}: ${
-          f.empresa ||
-          "-"
-        }` +
-        `\n${c.whatsappAddress}: ${
-          f.dir ||
-          "-"
-        }` +
-        `\n${c.whatsappZone}: ${zonaTexto}` +
-        `\n${c.whatsappDate}: ${
-          f.fecha ||
-          c.toCoordinate
-        }` +
-        `\n${c.whatsappTime}: ${horaTexto}` +
-        `\n${c.whatsappDelivery}: ${entregaTexto}` +
-        notaViatico
-
-      const droneType =
-        extras
-          .drone_integral
-          ? "integral"
-          : extras
-              .drone_standard
-            ? "standard"
-            : "none"
-
-      trackEvent(
-        "quote_request",
-        {
-          value:
-            total,
-
-          currency:
-            "ARS",
-
-          services:
-            lineasServicio.length,
-
-          zone:
-            zona,
-
-          delivery:
-            entrega,
-
-          drone_type:
-            droneType,
-        }
-      )
-
-      window.open(
-        `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-          msg
-        )}`,
-        "_blank",
-        "noopener"
-      )
-    }
-
-  const input =
-    "mt-2 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 outline-none focus:ring-2 focus:ring-[#0e5c6e] dark:border-gray-700 dark:bg-[#001219] dark:text-gray-100"
-
-  const steps = [
-    c.typeTitle,
-    c.extrasTitle,
-    c.zoneTitle,
-    c.dataTitle,
+  const { language } = useLanguage()
+  const c = COPY[language]
+  const es = language === "es"
+  const tr = (a: string, b: string) => es ? a : b
+  const topRef = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
+  const [step, setStep] = useState(1)
+  const [tipo, setTipo] = useState<number | null>(null)
+  const [paq, setPaq] = useState<number | null>(null)
+  const [extras, setExtras] = useState<ExtraId[]>([])
+  const [zona, setZona] = useState<ZonaId | null>(null)
+  const [entrega, setEntrega] = useState<EntregaId>("72")
+  const [hora, setHora] = useState<HoraId | null>(null)
+  const [f, setF] = useState({ nombre: "", empresa: "", dir: "", fecha: "", nota: "" })
+  const [warning, setWarning] = useState("")
+  const [undo, setUndo] = useState<{ paq: number | null; extras: ExtraId[]; entrega: EntregaId; kind: string; delta: number } | null>(null)
+  const [details, setDetails] = useState(false)
+  const packagePrice = tipo !== null && paq !== null ? PRECIOS_TIPOS[tipo][paq] : 0
+  const subtotal = packagePrice + extras.reduce((sum, id) => sum + prices[id], 0)
+  const total = subtotal + (zona === "fuera" ? VIATICO_BASE : 0) + (subtotal ? deliveryPrices[entrega] : 0)
+  const zoneText = zona === "dentro" ? c.zoneInside : zona === "fuera" ? c.zoneOutside : c.toCoordinate
+  const deliveryText = entrega === "72" ? c.standardDeliverySummary : entrega === "36" ? c.priorityDeliverySummary : c.expressDeliverySummary
+  const hourText = hora ? c.horas[hora] : c.toCoordinate
+  const rows: [string, number][] = [
+    ...(paq !== null && tipo !== null ? [[c.paquetes[paq].n + " · " + c.paquetes[paq].d, packagePrice] as [string, number]] : []),
+    ...c.extras.filter(x => extras.includes(x.id)).map(x => [x.n, prices[x.id]] as [string, number]),
+    ...(zona ? [[zona === "fuera" ? c.travelSummary : c.zoneInside, zona === "fuera" ? VIATICO_BASE : 0] as [string, number]] : []),
+    ...(subtotal ? [[deliveryText, deliveryPrices[entrega]] as [string, number]] : []),
   ]
+  const steps = [c.typeTitle, tr("Paquetes y adicionales", "Packages and extras"), c.zoneTitle, c.dataTitle]
+  const icons = [Building2, House, Warehouse]
+  const deliveries = [
+    { id: "72" as EntregaId, n: c.delivery72, d: c.delivery72Desc },
+    { id: "36" as EntregaId, n: c.delivery36, d: c.delivery36Desc },
+    { id: "24" as EntregaId, n: c.delivery24, d: c.delivery24Desc },
+  ]
+  const today = new Date()
+  const minDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-")
+  const dateText = f.fecha ? f.fecha.split("-").reverse().join("/") : c.toCoordinate
+
+  function start() {
+    if (!started.current) {
+      started.current = true
+      trackEvent("quote_start", { version: "2" })
+    }
+  }
+  function selectType(i: number) {
+    start()
+    if (tipo !== i) { setTipo(i); setPaq(null); setUndo(null) }
+    setWarning("")
+    trackEvent("quote_property_select", { property_type: i + 1 })
+  }
+  function choosePackage(i: number) {
+    setPaq(paq === i ? null : i)
+    setUndo(null)
+    setWarning("")
+    trackEvent("quote_package_select", { package_id: paq === i ? "none" : ["essentials", "social", "complete"][i] })
+  }
+  function toggleExtra(id: ExtraId) {
+    setExtras(old => old.includes(id) ? old.filter(x => x !== id) : [...old.filter(x => !(id === "drone_standard" && x === "drone_integral") && !(id === "drone_integral" && x === "drone_standard")), id])
+    setUndo(null)
+    setWarning("")
+    trackEvent("quote_extra_toggle", { extra_id: id, selected: !extras.includes(id) })
+  }
+  function navigate(n: number) {
+    setWarning("")
+    setStep(n)
+    setDetails(false)
+    if (n < 5) setUndo(null)
+    requestAnimationFrame(() => {
+      topRef.current?.scrollIntoView({ block: "start", behavior: "instant" })
+      topRef.current?.focus({ preventScroll: true })
+    })
+  }
+  function next() {
+    if (step === 1 && tipo === null) return setWarning(c.selectProperty)
+    if (step === 2 && !subtotal) return setWarning(c.selectService)
+    if (step === 3 && !zona) return setWarning(c.selectZone)
+    if (step === 4 && (!f.nombre.trim() || !f.dir.trim())) return setWarning(tr("Completá tu nombre y la dirección de la propiedad.", "Enter your name and the property address."))
+    if (step === 4 && f.fecha && f.fecha < minDate) return setWarning(tr("Elegí una fecha de hoy en adelante.", "Choose today or a future date."))
+    trackEvent("quote_step_complete", { step_number: step, value: total, currency: "ARS" })
+    if (step === 4) trackEvent("quote_complete", { value: total, currency: "ARS", package_id: paq === null ? "none" : ["essentials", "social", "complete"][paq] })
+    navigate(step + 1)
+  }
+
+  const recommendation = (() => {
+    if (tipo !== null && (paq === 0 || paq === 1) && !(paq === 0 && extras.includes("vert"))) {
+      const delta = PRECIOS_TIPOS[tipo][2] - PRECIOS_TIPOS[tipo][paq]
+      return { kind: "complete", delta, title: tr("Una propiedad. Todos tus canales.", "One property. Every channel."), description: paq === 0 ? tr("Sumá un video vertical para redes sociales y accedé al paquete Completo.", "Add a vertical social video with the Complete package.") : tr("Sumá un video recorrido para portales y accedé al paquete Completo.", "Add a walkthrough video with the Complete package.") }
+    }
+    if (extras.includes("drone_standard")) return { kind: "drone_integral", delta: DRONE_INTEGRAL - DRONE_ESTANDAR, title: tr("Ampliá la mirada aérea", "Expand your aerial coverage"), description: c.extras[1].d }
+    if (paq === 2 && !extras.includes("drone_integral") && !extras.includes("drone_standard")) return { kind: "drone_standard", delta: DRONE_ESTANDAR, title: tr("Mostrá la propiedad desde el aire", "Show the property from above"), description: c.extras[0].d }
+    if (entrega === "72") return { kind: "priority", delta: ENTREGA_36, title: tr("Recibí tu material antes", "Receive your content sooner"), description: tr("Entrega prioritaria hasta 36 hs, sujeta a disponibilidad.", "Priority delivery within 36 hours, subject to availability.") }
+    return null
+  })()
+
+  function applyRecommendation() {
+    if (!recommendation) return
+    const { kind, delta } = recommendation
+    setUndo({ paq, extras, entrega, kind, delta })
+    if (kind === "complete") setPaq(2)
+    else if (kind === "drone_integral") setExtras(old => [...old.filter(x => x !== "drone_standard"), "drone_integral"])
+    else if (kind === "drone_standard") setExtras(old => [...old, "drone_standard"])
+    else if (kind === "priority") setEntrega("36")
+    trackEvent("quote_upgrade_accept", { upgrade_type: kind, value: delta, currency: "ARS", placement: step === 5 ? "final" : "packages" })
+  }
+  function removeRecommendation() {
+    if (!undo) return
+    setPaq(undo.paq); setExtras(undo.extras); setEntrega(undo.entrega)
+    trackEvent("quote_upgrade_remove", { upgrade_type: undo.kind, value: undo.delta, currency: "ARS" })
+    setUndo(null)
+  }
+  function send() {
+    if (!subtotal || tipo === null || !zona || !f.nombre.trim() || !f.dir.trim()) return
+    const message = [c.whatsappHello, "", c.whatsappName + ": " + f.nombre.trim(), c.whatsappCompany + ": " + (f.empresa.trim() || "-"), c.whatsappAddress + ": " + f.dir.trim(), c.whatsappDate + ": " + dateText, c.whatsappTime + ": " + hourText, "", c.tipos[tipo].n, ...rows.map(([label, amount]) => "• " + label + ": " + (amount ? money(amount) : c.included)), c.whatsappZone + ": " + zoneText, "", c.whatsappTotal + ": " + money(total), ...(f.nota.trim() ? [tr("Observaciones", "Notes") + ": " + f.nota.trim()] : []), ...(zona === "fuera" ? [c.travelWhatsappNote] : [])].join("\n")
+    const data = { value: total, currency: "ARS", services: extras.length + (paq !== null ? 1 : 0), zone: zona, delivery: entrega, drone_type: extras.includes("drone_integral") ? "integral" : extras.includes("drone_standard") ? "standard" : "none", package_id: paq === null ? "none" : ["essentials", "social", "complete"][paq] }
+    trackEvent("quote_request", data)
+    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer")
+  }
+
+  const summary = <div className={panel + " space-y-3"}>
+    <h3 className="font-semibold">{c.summary}</h3>
+    {tipo !== null && <p className={muted}>{c.tipos[tipo].n}</p>}
+    {rows.map(([label, amount], i) => <div key={i} className="flex items-start justify-between gap-3 text-sm"><span className="min-w-0">{label}</span><strong className="shrink-0">{amount ? money(amount) : c.included}</strong></div>)}
+    <div className="border-t border-gray-200 pt-3 dark:border-gray-600"><p className={muted}>{c.estimatedTotal}</p><p className="text-3xl font-bold text-[#0e5c6e] dark:text-[#72c5d4]" aria-live="polite">{money(total)}</p></div>
+    {zona === "fuera" && <p className={muted}>{c.zoneWarning}</p>}
+  </div>
 
   return (
-    <section
-      id="cotizador"
-      className="bg-white px-4 pb-28 pt-16 dark:bg-[#001219] md:pb-20 md:pt-24"
-    >
-
-      <div
-        ref={
-          topRef
-        }
-        className="mx-auto max-w-5xl scroll-mt-24"
-      >
-
-        <div className="mx-auto max-w-2xl text-center">
-
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
-            {
-              c.title
-            }
-          </h2>
-
-          <p className="mt-3 text-gray-600 dark:text-gray-300">
-            {
-              c.intro
-            }
-          </p>
-
+    <section id="cotizador" className="scroll-mt-24 bg-white px-4 pb-28 pt-16 text-gray-900 dark:bg-[#001219] dark:text-white md:pb-20 md:pt-24">
+      <div ref={topRef} tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-24 outline-none">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <p className="text-sm font-semibold tracking-widest text-[#0e5c6e] dark:text-[#72c5d4]">CLOVER DIGITAL</p>
+          <h2 className="mt-2 text-3xl font-bold md:text-4xl">{c.title}</h2>
+          <p className={"mt-3 " + muted}>{c.intro}</p>
         </div>
-
-        <div className="mx-auto mt-8 max-w-3xl md:mt-10">
-
-          <div className="grid grid-cols-4 gap-2">
-
-            {steps.map(
-              (
-                title,
-                index
-              ) => {
-                const number =
-                  index +
-                  1
-
-                const active =
-                  step ===
-                  number
-
-                const completed =
-                  step >
-                  number
-
-                return (
-                  <button
-                    key={
-                      title
-                    }
-                    type="button"
-                    disabled={
-                      number >
-                      step
-                    }
-                    onClick={() =>
-                      jumpToPreviousStep(
-                        number
-                      )
-                    }
-                    className="min-w-0 text-left disabled:cursor-default"
-                  >
-
-                    <div
-                      className={`h-2 rounded-full ${
-                        active ||
-                        completed
-                          ? "bg-[#0e5c6e]"
-                          : "bg-gray-200 dark:bg-white/10"
-                      }`}
-                    />
-
-                    <p
-                      className={`mt-2 text-center text-[10px] font-semibold sm:text-left sm:text-xs ${
-                        active
-                          ? "text-[#0e5c6e]"
-                          : "text-gray-600 dark:text-gray-300"
-                      }`}
-                    >
-                      {c.step}{" "}
-                      {
-                        number
-                      }
-                    </p>
-
-                    <p className="mt-1 hidden truncate text-xs text-gray-500 sm:block">
-                      {
-                        title
-                      }
-                    </p>
-
-                  </button>
-                )
-              }
-            )}
-
+        <div className="mx-auto mb-5 max-w-3xl">
+          <div className="flex justify-between text-sm font-medium"><span>{step === 5 ? tr("Cotización lista", "Quote ready") : c.step + " " + step + "/4"}</span><span>{Math.min(step, 4) * 25}%</span></div>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {steps.map((label, i) => <button key={i} type="button" disabled={i + 1 >= step} onClick={() => navigate(i + 1)} aria-current={step === i + 1 ? "step" : undefined} className="min-w-0 text-left"><span className={"block h-2 rounded-full " + (i < step ? "bg-[#0e5c6e] dark:bg-[#72c5d4]" : "bg-gray-200 dark:bg-gray-700")} /><span className="mt-2 hidden text-xs text-gray-600 dark:text-gray-300 sm:block">{label}</span></button>)}
           </div>
-
         </div>
-
-        <div className="sticky top-20 z-40 -mx-4 mt-5 border-y border-gray-200 bg-white/95 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#06222c]/95 lg:hidden">
-
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
-
-            <div>
-
-              <p className="text-[10px] font-medium uppercase tracking-wide text-gray-600 dark:text-gray-300">
-                {
-                  c.estimatedTotal
-                }
-              </p>
-
-              <p className="text-xl font-bold leading-tight text-[#0e5c6e] dark:text-[#5fb8cc]">
-                {money(
-                  total
-                )}
-              </p>
-
-            </div>
-
-            <div className="text-right">
-
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                {c.step}{" "}
-                {step}/4
-              </p>
-
-              <p className="mt-0.5 max-w-[150px] truncate text-xs text-gray-600 dark:text-gray-300">
-                {
-                  steps[
-                    step -
-                      1
-                  ]
-                }
-              </p>
-
-            </div>
-
+        {step < 5 && <div className="sticky top-20 z-30 mb-4 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-600 dark:bg-[#06222c] lg:hidden"><span className={muted}>{step === 1 ? tr("Producción desde", "Production from") : c.estimatedTotal}</span><strong className="text-xl text-[#0e5c6e] dark:text-[#72c5d4]" aria-live="polite">{step === 1 ? (tipo === null ? "—" : money(PRECIOS_TIPOS[tipo][0])) : money(total)}</strong></div>}
+        <div className={"grid gap-5 " + (step < 5 ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "mx-auto max-w-3xl")}>
+          <div className="min-w-0 space-y-5 rounded-3xl border border-gray-200 bg-[#f8fbfb] p-4 dark:border-gray-600 dark:bg-[#06222c] md:p-8">
+            {step === 1 && <>
+              <h3 className="text-2xl font-bold">{c.typeTitle}</h3><p className={muted}>{c.typeSubtitle}</p>
+              <div className="grid gap-3">{c.tipos.map((item, i) => { const Icon = icons[i]; return <Option key={i} selected={tipo === i} onClick={() => selectType(i)}><span className="flex items-center gap-2 font-semibold"><Icon className="h-5 w-5 text-[#0e5c6e] dark:text-[#72c5d4]" />{item.n}</span><span className={"mt-2 block " + muted}>{item.d}</span><span className="mt-3 block font-bold text-[#0e5c6e] dark:text-[#72c5d4]">{tr("Desde", "From")} {money(PRECIOS_TIPOS[i][0])}</span></Option> })}</div>
+            </>}
+            {step === 2 && tipo !== null && <>
+              <h3 className="text-2xl font-bold">{tr("Personalizá tu producción", "Customize your production")}</h3><p className={muted}>{c.tipos[tipo].n} · {c.packageSubtitle}</p>
+              <div className="grid gap-3">{c.paquetes.map((item, i) => <Option key={i} selected={paq === i} onClick={() => choosePackage(i)}>{i === 2 && <span className="mb-2 block text-xs font-semibold text-[#0e5c6e] dark:text-[#72c5d4]">{tr("Todos tus canales", "All your channels")}</span>}<span className="block text-lg font-bold">{item.n}</span><span className={"mt-1 block " + muted}>{item.d}</span><span className="mt-3 block text-xl font-bold text-[#0e5c6e] dark:text-[#72c5d4]">{money(PRECIOS_TIPOS[tipo][i])}</span></Option>)}</div>
+              {recommendation?.kind === "complete" && !undo && <div className={panel + " space-y-2"}><p className="flex items-center gap-2 font-semibold"><Sparkles className="h-5 w-5" />{tr("Mejorá tu producción", "Upgrade your production")}</p><p className={muted}>{recommendation.description}</p><button type="button" className={primary} onClick={applyRecommendation}>{tr("Pasar al Completo", "Upgrade to Complete")} · +{money(recommendation.delta)}</button></div>}
+              {undo?.kind === "complete" && <button type="button" className="text-sm font-semibold underline" onClick={removeRecommendation}>{tr("Deshacer mejora", "Undo upgrade")}</button>}
+              <h3 className="text-xl font-bold">{c.extrasTitle}</h3><p className={muted}>{c.extrasSubtitle}</p>
+              <div className="grid gap-3">{c.extras.map(item => <Option key={item.id} selected={extras.includes(item.id)} onClick={() => toggleExtra(item.id)}><span className="block font-semibold">{item.n}</span><span className={"mt-1 block " + muted}>{item.d}</span><span className="mt-2 block font-bold text-[#0e5c6e] dark:text-[#72c5d4]">+{money(prices[item.id])}</span></Option>)}</div>
+              <p className={muted}>{c.specialNote}</p>
+              {(extras.includes("drone_integral") || extras.includes("drone_standard")) && <p className={muted}>{c.droneNote}</p>}
+            </>}
+            {step === 3 && <>
+              <h3 className="text-2xl font-bold">{c.zoneTitle}</h3>
+              <details className={panel}><summary className="cursor-pointer font-semibold">{c.summary} · {money(subtotal)}</summary><p className={"mt-2 " + muted}>{tipo !== null && c.tipos[tipo].n} · {paq !== null && c.paquetes[paq].n} {extras.map(id => c.extras.find(x => x.id === id)?.n).join(" · ")}</p></details>
+              <h4 className="flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5" />{tr("¿Dónde está la propiedad?", "Where is the property?")}</h4>
+              <Option selected={zona === "dentro"} onClick={() => {setZona("dentro"); setWarning("")}}><strong className="block">{c.zoneInside}</strong><span className={muted}>{c.zoneInsideDesc}</span></Option>
+              <Option selected={zona === "fuera"} onClick={() => {setZona("fuera"); setWarning("")}}><strong className="block">{c.zoneOutside}</strong><span className={"block " + muted}>{tr("Ubicaciones fuera de CABA y Corredor Norte.", "Locations outside CABA and the North Corridor.")}</span><span className="mt-2 block font-semibold">{c.zoneOutsideDesc}</span></Option>
+              {zona === "fuera" && <p className={muted}>{c.zoneWarning}</p>}
+              <h4 className="flex items-center gap-2 font-semibold"><Clock className="h-5 w-5" />{c.deliveryLabel}</h4>
+              {deliveries.map(d => <Option key={d.id} selected={entrega === d.id} onClick={() => setEntrega(d.id)}><strong className="block">{d.n}</strong><span className={"block " + muted}>{d.d}</span><span className="mt-2 block font-semibold">{deliveryPrices[d.id] ? "+" + money(deliveryPrices[d.id]) : c.included}</span></Option>)}
+              <p className={muted}>{c.deliverySubtitle}</p>
+            </>}
+            {step === 4 && <>
+              <h3 className="text-2xl font-bold">{tr("¡Ya casi estamos!", "Almost there!")}</h3><p className={muted}>{c.dataSubtitle}</p>
+              <details className="lg:hidden"><summary className="cursor-pointer font-semibold">{c.summary}</summary><div className="mt-2">{summary}</div></details>
+              <h4 className="flex items-center gap-2 font-semibold"><UserRound className="h-5 w-5" />{c.dataTitle}</h4>
+              <form id="quote-details" className="grid gap-4" onSubmit={e => { e.preventDefault(); next() }}>
+                <label className="text-sm font-medium">{c.name} *<input className={field} required autoComplete="name" maxLength={120} value={f.nombre} onChange={e => setF({...f, nombre: e.target.value})} /></label>
+                <label className="text-sm font-medium">{c.company} ({tr("opcional", "optional")})<input className={field} autoComplete="organization" maxLength={120} value={f.empresa} onChange={e => setF({...f, empresa: e.target.value})} /></label>
+                <h4 className="flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5" />{tr("Datos de la propiedad", "Property details")}</h4>
+                <label className="text-sm font-medium">{c.address} *<input className={field} required maxLength={250} value={f.dir} onChange={e => setF({...f, dir: e.target.value})} placeholder={tr("Calle, altura y localidad", "Street, number and city")} /></label>
+                <label className="text-sm font-medium">{c.date} ({tr("opcional", "optional")})<input type="date" min={minDate} className={field} value={f.fecha} onChange={e => setF({...f, fecha: e.target.value})} /></label>
+                <fieldset><legend className="mb-2 text-sm font-medium">{c.time}</legend><div className="grid grid-cols-2 gap-2">{([{id:"manana",label:c.horas.manana,range:"09–12 hs"},{id:"mediodia",label:c.horas.mediodia,range:"12–15 hs"},{id:"tarde",label:c.horas.tarde,range:"15–18 hs"},{id:null,label:tr("A coordinar","Flexible"),range:tr("Tengo flexibilidad","I am flexible")}] as {id:HoraId|null;label:string;range:string}[]).map(h => <Option key={h.id || "flex"} selected={hora === h.id} onClick={() => setHora(h.id)}><strong className="block text-sm">{h.label}</strong><span className="block text-xs text-gray-600 dark:text-gray-300">{h.range}</span></Option>)}</div></fieldset>
+                <p className={muted}>{tr("Fecha y horario sujetos a disponibilidad.", "Date and time subject to availability.")}</p>
+                <label className="text-sm font-medium">{tr("Observaciones (opcional)", "Notes (optional)")}<textarea className={field} rows={3} maxLength={600} value={f.nota} onChange={e => setF({...f, nota: e.target.value})} /></label>
+              </form>
+            </>}
+            {step === 5 && <>
+              <div className="space-y-2 text-center"><CheckCircle2 className="mx-auto h-14 w-14 text-[#0e5c6e] dark:text-[#72c5d4]" /><h3 className="text-2xl font-bold">{tr("¡Tu cotización está lista!", "Your quote is ready!")}</h3><p className={muted}>{f.nombre.trim().split(/\s+/)[0]}, {tr("estás a un paso de coordinar tu producción.", "you are one step away from scheduling your production.")}</p></div>
+              <div className={panel + " space-y-2"}><h4 className="font-bold">{tr("Tu próxima producción", "Your next production")}</h4>{f.empresa.trim() && <p className={muted}>{f.empresa}</p>}<p className="flex items-center gap-2 text-sm"><MapPin className="h-4 w-4 shrink-0" />{f.dir}</p><p className={muted}>{c.date}: {dateText} · {hourText}</p></div>
+              {summary}
+              {undo ? <div className={panel + " space-y-2"}><p className="flex items-center gap-2 font-bold"><CheckCircle2 className="h-5 w-5" />{tr("Mejora incorporada", "Upgrade added")}</p><p className={muted}>{tr("Tu presupuesto se actualizó automáticamente.", "Your quote has been updated automatically.")}</p><button type="button" onClick={removeRecommendation} className="text-sm font-semibold underline">{tr("Quitar mejora", "Remove upgrade")}</button></div> : recommendation && <div className={panel + " space-y-3 border-[#0e5c6e]"}><p className="flex items-center gap-2 text-sm font-semibold text-[#0e5c6e] dark:text-[#72c5d4]"><Sparkles className="h-5 w-5" />{tr("Recomendado para tu producción", "Recommended for your production")}</p><h4 className="text-lg font-bold">{recommendation.title}</h4><p className={muted}>{recommendation.description}</p><p className="text-2xl font-bold text-[#0e5c6e] dark:text-[#72c5d4]">+{money(recommendation.delta)}</p>{recommendation.kind === "complete" && paq === 0 && recommendation.delta < VIDEO_VERTICAL && <p className={muted}>{tr("Ahorrás", "Save")} {money(VIDEO_VERTICAL - recommendation.delta)} {tr("frente al video vertical por separado.", "compared with a separate vertical video.")}</p>}<button type="button" className={primary + " w-full"} onClick={applyRecommendation}>{recommendation.kind === "complete" ? tr("Mejorar al paquete Completo", "Upgrade to Complete") : tr("Incorporar mejora", "Add upgrade")}</button><p className={muted}>{tr("Opcional. Podés conservar tu selección actual.", "Optional. You can keep your current selection.")}</p></div>}
+              <div className="space-y-2"><h4 className="font-semibold">{tr("¿Qué sucede ahora?", "What happens next?")}</h4><p className={muted}>{tr("1. Envianos tu solicitud por WhatsApp.", "1. Send your request via WhatsApp.")}</p><p className={muted}>{tr("2. Confirmamos disponibilidad y detalles.", "2. We confirm availability and details.")}</p><p className={muted}>{tr("3. Realizamos tu producción.", "3. We carry out your production.")}</p></div>
+              <div className="border-t border-gray-200 pt-4 dark:border-gray-600"><p className={muted}>{c.estimatedTotal}</p><p className="mb-4 text-3xl font-bold text-[#0e5c6e] dark:text-[#72c5d4]" aria-live="polite">{money(total)}</p><button type="button" onClick={send} className={primary + " w-full"}><MessageCircle className="h-5 w-5" />{tr("Coordinar por WhatsApp", "Schedule via WhatsApp")}</button><p className={"mt-2 text-center " + muted}>{tr("Sin pago ni compromiso en esta instancia. Reserva sujeta a confirmación.", "No payment or commitment at this stage. Booking subject to confirmation.")}</p></div>
+              <button type="button" onClick={() => setDetails(!details)} aria-expanded={details} className="text-sm font-semibold underline">{tr("Condiciones de la producción", "Production conditions")}</button>
+              {details && <div className="space-y-2"><p className={muted}>{c.droneNote}</p><p className={muted}>{c.deliverySubtitle}</p>{zona === "fuera" && <p className={muted}>{c.zoneWarning}</p>}</div>}
+              <button type="button" onClick={() => navigate(4)} className="flex items-center gap-2 text-sm font-semibold"><ArrowLeft className="h-4 w-4" />{tr("Modificar cotización", "Edit quote")}</button>
+            </>}
+            {warning && <p role="alert" className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">{warning}</p>}
+            {step < 5 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-gray-600">{step > 1 ? <button type="button" onClick={() => navigate(step - 1)} className="flex min-h-12 items-center gap-2 text-sm font-semibold"><ArrowLeft className="h-4 w-4" />{c.back}</button> : <span />}{step === 4 ? <button type="submit" form="quote-details" className={primary}>{tr("Finalizar cotización", "Finish quote")}<ArrowRight className="h-4 w-4" /></button> : <button type="button" onClick={next} className={primary}>{c.next}<ArrowRight className="h-4 w-4" /></button>}</div>}
           </div>
-
+          {step < 5 && <aside className="hidden h-fit lg:sticky lg:top-24 lg:block">{step === 1 ? <div className={panel}><p className={muted}>{tr("Producción desde", "Production from")}</p><p className="text-3xl font-bold text-[#0e5c6e] dark:text-[#72c5d4]">{tipo === null ? "—" : money(PRECIOS_TIPOS[tipo][0])}</p></div> : summary}</aside>}
         </div>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-
-          <div className="min-w-0 rounded-3xl border border-gray-200 bg-[#f8fbfb] p-5 dark:border-white/10 dark:bg-[#06222c] md:p-8">
-
-            {step ===
-              1 && (
-              <div>
-
-                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
-                  {c.step} 1
-                </p>
-
-                <h3 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                  {
-                    c.typeTitle
-                  }
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                  {
-                    c.typeSubtitle
-                  }
-                </p>
-
-                <div className="mt-6 grid gap-3 md:grid-cols-3">
-
-                  {c.tipos.map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <button
-                        key={
-                          item.n
-                        }
-                        type="button"
-                        aria-pressed={
-                          tipo ===
-                          index
-                        }
-                        onClick={() => {
-                          setTipo(
-                            index
-                          )
-
-                          setPaq(
-                            null
-                          )
-
-                          setWarning(
-                            ""
-                          )
-                        }}
-                        className={`${optBase} ${
-                          tipo ===
-                          index
-                            ? optOn
-                            : optOff
-                        }`}
-                      >
-
-                        {tipo ===
-                          index && (
-                          <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                            <Check className="h-4 w-4" />
-                          </span>
-                        )}
-
-                        <b className="block pr-8">
-                          {
-                            item.n
-                          }
-                        </b>
-
-                        <span className="mt-2 block text-sm leading-5 opacity-80">
-                          {
-                            item.d
-                          }
-                        </span>
-
-                      </button>
-                    )
-                  )}
-
-                </div>
-
-                <div className="mt-10">
-
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                    {
-                      c.packageTitle
-                    }
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                    {
-                      c.packageSubtitle
-                    }
-                  </p>
-
-                  <div className="mt-5 grid gap-3 md:grid-cols-3">
-
-                    {c.paquetes.map(
-                      (
-                        item,
-                        index
-                      ) => (
-                        <button
-                          key={
-                            item.n
-                          }
-                          type="button"
-                          disabled={
-                            tipo ===
-                            null
-                          }
-                          aria-pressed={
-                            paq ===
-                            index
-                          }
-                          onClick={() => {
-                            setPaq(
-                              paq ===
-                                index
-                                ? null
-                                : index
-                            )
-
-                            setWarning(
-                              ""
-                            )
-                          }}
-                          className={`${optBase} ${
-                            paq ===
-                            index
-                              ? optOn
-                              : optOff
-                          } disabled:cursor-not-allowed disabled:opacity-50`}
-                        >
-
-                          {paq ===
-                            index && (
-                            <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                              <Check className="h-4 w-4" />
-                            </span>
-                          )}
-
-                          <b className="block pr-8">
-                            {
-                              item.n
-                            }
-                          </b>
-
-                          <span className="mt-2 block text-sm leading-5 opacity-80">
-                            {
-                              item.d
-                            }
-                          </span>
-
-                          <span className="mt-4 block text-lg font-bold">
-
-                            {tipo !==
-                            null
-                              ? money(
-                                  PRECIOS_TIPOS[
-                                    tipo
-                                  ][
-                                    index
-                                  ]
-                                )
-                              : c.chooseProperty}
-
-                          </span>
-
-                        </button>
-                      )
-                    )}
-
-                  </div>
-
-                </div>
-
-              </div>
-            )}
-
-            {step ===
-              2 && (
-              <div>
-
-                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
-                  {c.step} 2
-                </p>
-
-                <h3 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                  {
-                    c.extrasTitle
-                  }
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                  {
-                    c.extrasSubtitle
-                  }
-                </p>
-
-                <div className="mt-6 space-y-3">
-
-                  {c.extras.map(
-                    (
-                      item
-                    ) => {
-                      const id =
-                        item.id
-
-                      const precio =
-                        id ===
-                          "drone_standard"
-                          ? DRONE_ESTANDAR
-                          : id ===
-                              "drone_integral"
-                            ? DRONE_INTEGRAL
-                            : id ===
-                                "reel"
-                              ? REEL_HABLADO
-                              : VIDEO_VERTICAL
-
-                      const selected =
-                        extras[
-                          id
-                        ]
-
-                      return (
-                        <button
-                          key={
-                            id
-                          }
-                          type="button"
-                          aria-pressed={
-                            selected
-                          }
-                          onClick={() =>
-                            toggleExtra(
-                              id
-                            )
-                          }
-                          className={`${optBase} ${
-                            selected
-                              ? optOn
-                              : optOff
-                          }`}
-                        >
-
-                          {selected && (
-                            <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                              <Check className="h-4 w-4" />
-                            </span>
-                          )}
-
-                          <div className="flex flex-col gap-3 pr-7 sm:flex-row sm:items-start sm:justify-between">
-
-                            <div>
-
-                              <b className="block">
-                                {
-                                  item.n
-                                }
-                              </b>
-
-                              <span className="mt-1 block text-sm leading-5 opacity-80">
-                                {
-                                  item.d
-                                }
-                              </span>
-
-                            </div>
-
-                            <span className="shrink-0 text-lg font-bold">
-                              {money(
-                                precio
-                              )}
-                            </span>
-
-                          </div>
-
-                        </button>
-                      )
-                    }
-                  )}
-
-                </div>
-
-                <p className="mt-5 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                  {
-                    c.droneNote
-                  }
-                </p>
-
-                <div className="mt-6 rounded-2xl bg-white p-4 text-sm leading-6 text-gray-500 dark:bg-[#001219] dark:text-gray-400">
-                  {
-                    c.specialNote
-                  }
-                </div>
-
-              </div>
-            )}
-
-            {step ===
-              3 && (
-              <div>
-
-                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
-                  {c.step} 3
-                </p>
-
-                <h3 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                  {
-                    c.zoneTitle
-                  }
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                  {
-                    c.zoneSubtitle
-                  }
-                </p>
-
-                <div className="mt-7">
-
-                  <p className="font-semibold text-gray-900 dark:text-white">
-                    {
-                      c.zoneLabel
-                    }
-                  </p>
-
-                  <div className="mt-3 grid gap-3 md:grid-cols-2">
-
-                    <button
-                      type="button"
-                      aria-pressed={
-                        zona ===
-                        "dentro"
-                      }
-                      onClick={() => {
-                        setZona(
-                          "dentro"
-                        )
-
-                        setWarning(
-                          ""
-                        )
-                      }}
-                      className={`${optBase} ${
-                        zona ===
-                        "dentro"
-                          ? optOn
-                          : optOff
-                      }`}
-                    >
-
-                      <b className="block">
-                        {
-                          c.zoneInside
-                        }
-                      </b>
-
-                      <span className="mt-1 block text-sm opacity-80">
-                        {
-                          c.zoneInsideDesc
-                        }
-                      </span>
-
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-pressed={
-                        zona ===
-                        "fuera"
-                      }
-                      onClick={() => {
-                        setZona(
-                          "fuera"
-                        )
-
-                        setWarning(
-                          ""
-                        )
-                      }}
-                      className={`${optBase} ${
-                        zona ===
-                        "fuera"
-                          ? optOn
-                          : optOff
-                      }`}
-                    >
-
-                      <b className="block">
-                        {
-                          c.zoneOutside
-                        }
-                      </b>
-
-                      <span className="mt-1 block text-sm opacity-80">
-                        {
-                          c.zoneOutsideDesc
-                        }
-                      </span>
-
-                    </button>
-
-                  </div>
-
-                  {zona ===
-                    "fuera" && (
-                    <p className="mt-3 text-sm leading-6 text-amber-600 dark:text-amber-300">
-                      {
-                        c.zoneWarning
-                      }
-                    </p>
-                  )}
-
-                </div>
-
-                <div className="mt-10">
-
-                  <p className="font-semibold text-gray-900 dark:text-white">
-                    {
-                      c.deliveryLabel
-                    }
-                  </p>
-
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {
-                      c.deliverySubtitle
-                    }
-                  </p>
-
-                  <div className="mt-3 grid gap-3 md:grid-cols-3">
-
-                    <button
-                      type="button"
-                      aria-pressed={
-                        entrega ===
-                        "72"
-                      }
-                      onClick={() =>
-                        setEntrega(
-                          "72"
-                        )
-                      }
-                      className={`${optBase} ${
-                        entrega ===
-                        "72"
-                          ? optOn
-                          : optOff
-                      }`}
-                    >
-
-                      <b className="block">
-                        {
-                          c.delivery72
-                        }
-                      </b>
-
-                      <span className="mt-1 block text-sm opacity-80">
-                        {
-                          c.delivery72Desc
-                        }
-                      </span>
-
-                      <span className="mt-3 block font-bold">
-                        {
-                          c.noExtra
-                        }
-                      </span>
-
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-pressed={
-                        entrega ===
-                        "36"
-                      }
-                      onClick={() =>
-                        setEntrega(
-                          "36"
-                        )
-                      }
-                      className={`${optBase} ${
-                        entrega ===
-                        "36"
-                          ? optOn
-                          : optOff
-                      }`}
-                    >
-
-                      <b className="block">
-                        {
-                          c.delivery36
-                        }
-                      </b>
-
-                      <span className="mt-1 block text-sm opacity-80">
-                        {
-                          c.delivery36Desc
-                        }
-                      </span>
-
-                      <span className="mt-3 block text-lg font-bold">
-                        +{" "}
-                        {money(
-                          ENTREGA_36
-                        )}
-                      </span>
-
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-pressed={
-                        entrega ===
-                        "24"
-                      }
-                      onClick={() =>
-                        setEntrega(
-                          "24"
-                        )
-                      }
-                      className={`${optBase} ${
-                        entrega ===
-                        "24"
-                          ? optOn
-                          : optOff
-                      }`}
-                    >
-
-                      <b className="block">
-                        {
-                          c.delivery24
-                        }
-                      </b>
-
-                      <span className="mt-1 block text-sm opacity-80">
-                        {
-                          c.delivery24Desc
-                        }
-                      </span>
-
-                      <span className="mt-3 block text-lg font-bold">
-                        +{" "}
-                        {money(
-                          ENTREGA_24
-                        )}
-                      </span>
-
-                    </button>
-
-                  </div>
-
-                </div>
-
-              </div>
-            )}
-
-            {step ===
-              4 && (
-              <div>
-
-                <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
-                  {c.step} 4
-                </p>
-
-                <h3 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                  {
-                    c.dataTitle
-                  }
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-                  {
-                    c.dataSubtitle
-                  }
-                </p>
-
-                <div className="mt-6 grid gap-4 md:grid-cols-2">
-
-                  <label className="text-sm font-medium text-gray-800 dark:text-gray-100">
-
-                    {
-                      c.name
-                    }
-
-                    <input
-                      className={
-                        input
-                      }
-                      value={
-                        f.nombre
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setF({
-                          ...f,
-
-                          nombre:
-                            event
-                              .target
-                              .value,
-                        })
-                      }
-                      autoComplete="name"
-                    />
-
-                  </label>
-
-                  <label className="text-sm font-medium text-gray-800 dark:text-gray-100">
-
-                    {
-                      c.company
-                    }
-
-                    <input
-                      className={
-                        input
-                      }
-                      value={
-                        f.empresa
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setF({
-                          ...f,
-
-                          empresa:
-                            event
-                              .target
-                              .value,
-                        })
-                      }
-                      autoComplete="organization"
-                    />
-
-                  </label>
-
-                  <label className="text-sm font-medium text-gray-800 dark:text-gray-100">
-
-                    {
-                      c.address
-                    }
-
-                    <input
-                      className={
-                        input
-                      }
-                      value={
-                        f.dir
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setF({
-                          ...f,
-
-                          dir:
-                            event
-                              .target
-                              .value,
-                        })
-                      }
-                      autoComplete="street-address"
-                    />
-
-                  </label>
-
-                  <label className="text-sm font-medium text-gray-800 dark:text-gray-100">
-
-                    {
-                      c.date
-                    }
-
-                    <input
-                      type="date"
-                      className={
-                        input
-                      }
-                      value={
-                        f.fecha
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setF({
-                          ...f,
-
-                          fecha:
-                            event
-                              .target
-                              .value,
-                        })
-                      }
-                    />
-
-                  </label>
-
-                </div>
-
-                <div className="mt-6">
-
-                  <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
-                    {
-                      c.time
-                    }
-                  </p>
-
-                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
-
-                    {(
-                      [
-                        "manana",
-                        "mediodia",
-                        "tarde",
-                      ] as HoraId[]
-                    ).map(
-                      (
-                        id
-                      ) => (
-                        <button
-                          key={
-                            id
-                          }
-                          type="button"
-                          aria-pressed={
-                            hora ===
-                            id
-                          }
-                          onClick={() =>
-                            setHora(
-                              hora ===
-                                id
-                                ? null
-                                : id
-                            )
-                          }
-                          className={`${optBase} ${
-                            hora ===
-                            id
-                              ? optOn
-                              : optOff
-                          } text-center`}
-                        >
-                          <b>
-                            {
-                              c.horas[
-                                id
-                              ]
-                            }
-                          </b>
-                        </button>
-                      )
-                    )}
-
-                  </div>
-
-                </div>
-
-              </div>
-            )}
-
-            {warning && (
-              <div className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
-                {
-                  warning
-                }
-              </div>
-            )}
-
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-gray-200 pt-6 dark:border-white/10">
-
-              {step >
-              1 ? (
-                <button
-                  type="button"
-                  onClick={
-                    goBack
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-white dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-
-                  {
-                    c.back
-                  }
-                </button>
-              ) : (
-                <div />
-              )}
-
-              {step <
-              4 ? (
-                <button
-                  type="button"
-                  onClick={
-                    goNext
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#001219]"
-                >
-                  {
-                    c.next
-                  }
-
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={
-                    enviar
-                  }
-                  disabled={
-                    !hasService ||
-                    zona ===
-                      null
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e5c6e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#001219] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {
-                    c.request
-                  }
-
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
-
-            </div>
-
-          </div>
-
-          <aside className="hidden h-fit min-w-0 rounded-3xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] lg:sticky lg:top-24 lg:block">
-
-            <div className="flex items-center justify-between gap-3">
-
-              <p className="text-sm font-semibold text-[#0E5C6E] dark:text-[#5fb8cc]">
-                {
-                  c.summary
-                }
-              </p>
-
-              <span className="rounded-full bg-[#0A9396]/10 px-2.5 py-1 text-xs font-semibold text-[#0A9396]">
-                {c.step}{" "}
-                {step}/4
-              </span>
-
-            </div>
-
-            <div className="mt-4 space-y-3">
-
-              {resumen.map(
-                (
-                  linea,
-                  index
-                ) => (
-                  <div
-                    key={`${linea[0]}-${index}`}
-                    className="flex items-start justify-between gap-4 text-sm"
-                  >
-
-                    <span className="min-w-0 text-gray-600 dark:text-gray-300">
-                      {
-                        linea[0]
-                      }
-                    </span>
-
-                    <strong className="shrink-0 text-right text-gray-900 dark:text-white">
-
-                      {linea[1] ===
-                      0
-                        ? c.included
-                        : money(
-                            linea[1]
-                          )}
-
-                    </strong>
-
-                  </div>
-                )
-              )}
-
-            </div>
-
-            {zona ===
-              "fuera" && (
-              <p className="mt-5 border-t border-gray-100 pt-4 text-xs leading-5 text-gray-500 dark:border-white/10 dark:text-gray-400">
-                *{" "}
-                {
-                  c.zoneWarning
-                }
-              </p>
-            )}
-
-            <div className="mt-5 border-t border-gray-200 pt-5 dark:border-white/10">
-
-              <p className="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300">
-                {
-                  c.estimatedTotal
-                }
-              </p>
-
-              <p className="mt-1 text-3xl font-bold text-[#0e5c6e] dark:text-[#5fb8cc]">
-                {money(
-                  total
-                )}
-              </p>
-
-            </div>
-
-          </aside>
-
-        </div>
-
+        <p className={"mt-4 text-center " + muted}>{tr("Sin compromiso de contratación.", "No booking commitment.")}</p>
       </div>
-
     </section>
   )
 }
