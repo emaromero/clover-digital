@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { formatPortalActivity } from "@/lib/portal-activity"
 
+import ProductionDetailTabs from "@/components/production-detail-tabs"
 import EditProductionForm from "@/components/edit-production-form"
 import ProductionFinancePanel from "@/components/production-finance-panel"
 import RewardProductionClassification from "@/components/reward-production-classification"
@@ -167,15 +168,24 @@ export default async function AdminProductionPage({ params }: PageProps) {
     ...new Set([...orderedParticipantIds, ...activityByUser.keys()]),
   ]
 
+  const statusLabels: Record<string,string> = { confirmed:"Confirmada", completed:"Realizada", editing:"En edición", delivered:"Entregada", archived:"Archivada", cancelled:"Cancelada" }
+  const milestones = [
+    { label:"Producción creada", date:production.created_at },
+    { label:"Fecha programada de producción", date:production.production_date },
+    { label:"Entrega registrada", date:production.delivered_at },
+    { label:"Última actualización", date:production.updated_at },
+  ].filter(item => item.date)
   return (
-    <>
-      <EditProductionForm
-        production={production}
-        initialFiles={files || []}
-      />
-
-      <div className="mx-auto -mt-8 grid max-w-5xl gap-6 px-4 pb-8 lg:grid-cols-2">
-        <ProductionParticipantsManager
+    <main className="min-h-screen bg-[#f5fafa] text-gray-900 dark:bg-[#001219] dark:text-white">
+      <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:py-10">
+        <Link href="/admin/producciones" className="text-sm font-semibold text-[#0e5c6e] dark:text-teal-300">← Volver a producciones</Link>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-[#0e5c6e] dark:text-teal-300">Producción</p><h1 className="mt-2 break-words text-3xl font-bold md:text-4xl">{production.property_name || "Sin nombre"}</h1><p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{production.property_address || "Sin dirección"}</p></div>
+          <span className="rounded-full bg-[#e6f3f3] px-3 py-2 text-sm font-semibold text-[#005f73] dark:bg-[#103b46] dark:text-teal-200">{statusLabels[production.status] || production.status}</span>
+        </header>
+        <ProductionDetailTabs
+          editor={<EditProductionForm production={production} initialFiles={files || []} embedded />}
+          general={<div className="grid gap-4 xl:grid-cols-2">        <ProductionParticipantsManager
           productionId={production.id}
           clients={clients}
           initialUserIds={orderedParticipantIds}
@@ -189,10 +199,23 @@ export default async function AdminProductionPage({ params }: PageProps) {
           tags={tags || []}
           initialTagIds={(productionTagRows || []).map((item) => item.tag_id)}
         />
-      </div>
+</div>}
+          finance={<div className="space-y-4">        <RewardProductionClassification
+          productionId={production.id}
+          productionAmount={production.total_amount}
+          hasOwner={Boolean(production.user_id)}
+        />
 
-      <div className="mx-auto max-w-5xl px-4 pb-16">
-        <section className="mb-6 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6">
+        <ProductionFinancePanel
+          productionId={production.id}
+          totalAmount={production.total_amount}
+          initialInvoiceStatus={production.invoice_status}
+          initialInvoiceNumber={production.invoice_number}
+          initialInvoiceDate={production.invoice_date}
+          initialPayments={payments || []}
+        />
+</div>}
+          activity={<div>        <section className="mb-6 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             Actividad de la producción
           </h2>
@@ -304,21 +327,10 @@ export default async function AdminProductionPage({ params }: PageProps) {
           )}
         </section>
 
-        <RewardProductionClassification
-          productionId={production.id}
-          productionAmount={production.total_amount}
-          hasOwner={Boolean(production.user_id)}
-        />
-
-        <ProductionFinancePanel
-          productionId={production.id}
-          totalAmount={production.total_amount}
-          initialInvoiceStatus={production.invoice_status}
-          initialInvoiceNumber={production.invoice_number}
-          initialInvoiceDate={production.invoice_date}
-          initialPayments={payments || []}
+</div>}
+          history={<section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]"><h2 className="text-xl font-bold">Fechas registradas</h2><p className="mt-2 text-sm text-gray-600 dark:text-gray-300">Datos disponibles de la producción. No representan un historial completo de cambios de estado.</p><ul className="mt-4 divide-y divide-gray-200 dark:divide-white/10">{milestones.map(item => <li key={item.label} className="flex flex-wrap justify-between gap-2 py-4 text-sm"><strong>{item.label}</strong><span>{formatPortalActivity(item.date)}</span></li>)}</ul></section>}
         />
       </div>
-    </>
+    </main>
   )
 }
