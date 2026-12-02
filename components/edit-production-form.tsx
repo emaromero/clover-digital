@@ -1446,7 +1446,6 @@ export default function EditProductionForm({
 
           </div>
 
-        </div>
         </form>
 
       </div>
