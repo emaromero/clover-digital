@@ -55,6 +55,7 @@ interface ProductionFile {
 interface Props {
   production: Production
   initialFiles: ProductionFile[]
+  embedded?: boolean
 }
 
 const SERVICES = [
@@ -212,6 +213,7 @@ const getDefaultWeTransferExpiry =
 export default function EditProductionForm({
   production,
   initialFiles,
+  embedded = false,
 }: Props) {
   const router =
     useRouter()
@@ -792,45 +794,24 @@ export default function EditProductionForm({
       )
     }
 
+  const [section, setSection] = useState<"general" | "material">("general")
+  // Keep both sections mounted so drafts and file edits survive navigation.
   return (
-    <main className="min-h-screen bg-[#f5fafa] dark:bg-[#001219]">
-
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10 md:py-16">
-
-        <Link
-          href="/admin/producciones"
-          className="inline-flex items-center gap-2 text-sm text-[#0A9396] hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" />
-
-          Volver a producciones
-        </Link>
-
-        <div className="mt-8">
-
-          <p className="text-sm font-semibold text-[#0A9396]">
-            Clover Digital
-          </p>
-
-          <h1 className="mt-1 break-words text-3xl font-bold text-gray-900 dark:text-white md:text-5xl">
-            {
-              production.property_name
-            }
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-gray-500 dark:text-gray-400">
-            Editá la producción, gestioná su material y administrá los accesos desde la sección de clientes.
-          </p>
-
+    <div className={embedded ? "min-w-0" : "min-h-screen bg-[#f5fafa] dark:bg-[#001219]"}>
+      <div className={embedded ? "min-w-0" : "mx-auto max-w-5xl px-4 py-8 sm:py-10 md:py-16"}>
+        {!embedded && <Link href="/admin/producciones" className="text-sm font-semibold text-[#0e5c6e] dark:text-teal-300">← Volver a producciones</Link>}
+        {!embedded && <h1 className="mt-4 text-3xl font-bold">{production.property_name}</h1>}
+        <div className="mb-3 flex gap-2" aria-label="Edición y material">
+          {(["general", "material"] as const).map(item => <button key={item} type="button" aria-pressed={section === item} onClick={() => setSection(item)} className={"rounded-xl px-4 py-3 text-sm font-semibold " + (section === item ? "bg-[#0e5c6e] text-white" : "border border-gray-300 dark:border-white/20")}>{item === "general" ? "Datos de la producción" : "Material audiovisual"}</button>)}
         </div>
-
         <form
           onSubmit={
             handleSubmit
           }
-          className="mt-8 min-w-0 space-y-7 overflow-hidden rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6 md:p-8"
+          className="min-w-0 space-y-7 overflow-hidden rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-6 md:p-8"
         >
 
+          <div hidden={section !== "general"} className="space-y-7">
           {isPendingClient && (
             <div className="min-w-0 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/20 dark:bg-amber-500/10 sm:p-5">
 
@@ -1169,7 +1150,8 @@ export default function EditProductionForm({
 
           </div>
 
-          <div className="border-t border-gray-100 pt-8 dark:border-white/10">
+          </div>
+          <div hidden={section !== "material"} className="space-y-4">
 
             <div className="flex items-start gap-3">
 
@@ -1460,10 +1442,11 @@ export default function EditProductionForm({
 
           </div>
 
+        </div>
         </form>
 
       </div>
 
-    </main>
+    </div>
   )
 }
