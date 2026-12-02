@@ -52,6 +52,8 @@ interface ProductionFile {
   created_at: string
 }
 
+import { useProductionTab } from "@/components/production-detail-tabs"
+
 interface Props {
   production: Production
   initialFiles: ProductionFile[]
@@ -794,16 +796,18 @@ export default function EditProductionForm({
       )
     }
 
-  const [section, setSection] = useState<"general" | "material">("general")
+  const [localSection, setSection] = useState<"general" | "material">("general")
+  const parentTab = useProductionTab()
+  const section = parentTab === "material" ? "material" : parentTab ? "general" : localSection
   // Keep both sections mounted so drafts and file edits survive navigation.
   return (
     <div className={embedded ? "min-w-0" : "min-h-screen bg-[#f5fafa] dark:bg-[#001219]"}>
       <div className={embedded ? "min-w-0" : "mx-auto max-w-5xl px-4 py-8 sm:py-10 md:py-16"}>
         {!embedded && <Link href="/admin/producciones" className="text-sm font-semibold text-[#0e5c6e] dark:text-teal-300">← Volver a producciones</Link>}
         {!embedded && <h1 className="mt-4 text-3xl font-bold">{production.property_name}</h1>}
-        <div className="mb-3 flex gap-2" aria-label="Edición y material">
+        {!embedded && <div className="mb-3 flex gap-2" aria-label="Edición y material">
           {(["general", "material"] as const).map(item => <button key={item} type="button" aria-pressed={section === item} onClick={() => setSection(item)} className={"rounded-xl px-4 py-3 text-sm font-semibold " + (section === item ? "bg-[#0e5c6e] text-white" : "border border-gray-300 dark:border-white/20")}>{item === "general" ? "Datos de la producción" : "Material audiovisual"}</button>)}
-        </div>
+        </div>}
         <form
           onSubmit={
             handleSubmit
