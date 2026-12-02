@@ -440,6 +440,7 @@ export default function RootLayout({
                 'config',
                 'G-4T9VDN4G4R'
               );
+              window.dispatchEvent(new Event('clover:analytics-ready'));
             `,
           }}
         />
