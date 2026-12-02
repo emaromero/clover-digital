@@ -140,7 +140,7 @@ export default async function AdminActividadPage() {
   ).size
 
   return (
-    <main className="min-h-screen bg-[#f5fafa] px-4 py-10 dark:bg-[#001219] md:py-16">
+    <main className="min-h-screen bg-[#f5fafa] px-4 py-6 dark:bg-[#001219] sm:px-6 lg:py-10">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/admin"
@@ -173,7 +173,7 @@ export default async function AdminActividadPage() {
           </div>
         )}
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <MetricCard
             title="Clientes con actividad"
             value={clientsActive}
@@ -193,7 +193,7 @@ export default async function AdminActividadPage() {
           />
         </div>
 
-        <section className="mt-8 overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
           <div className="border-b border-gray-100 p-5 dark:border-white/10 md:p-6">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Última actividad por cliente
@@ -260,7 +260,7 @@ export default async function AdminActividadPage() {
           </div>
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
           <div className="border-b border-gray-100 p-5 dark:border-white/10 md:p-6">
             <div className="flex items-center gap-2">
               <Clock3 className="h-5 w-5 text-[#0A9396]" />
@@ -345,7 +345,7 @@ function MetricCard({
   icon: React.ReactNode
 }) {
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]">
       <div className="text-[#0A9396]">{icon}</div>
 
       <p className="mt-4 text-3xl font-bold text-gray-900 dark:text-white">

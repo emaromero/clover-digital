@@ -683,7 +683,7 @@ export default async function AdminFinanzasPage({
   return (
     <main className="min-h-screen bg-[#f5fafa] dark:bg-[#001219]">
 
-      <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
 
         {/* CABECERA */}
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -694,7 +694,7 @@ export default async function AdminFinanzasPage({
               Clover Digital
             </p>
 
-            <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-5xl">
+            <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
               Finanzas
             </h1>
 
@@ -717,7 +717,7 @@ export default async function AdminFinanzasPage({
         {/* PERÍODO */}
         <form
           method="GET"
-          className="mt-8 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]"
+          className="mt-8 rounded-2xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]"
         >
 
           <input
@@ -823,9 +823,9 @@ export default async function AdminFinanzasPage({
         </div>
 
         {/* MÉTRICAS */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c]">
 
             <CircleDollarSign className="h-6 w-6 text-[#0A9396]" />
 
@@ -848,7 +848,7 @@ export default async function AdminFinanzasPage({
 
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c]">
 
             <Banknote className="h-6 w-6 text-emerald-600" />
 
@@ -871,7 +871,7 @@ export default async function AdminFinanzasPage({
 
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c]">
 
             <WalletCards className="h-6 w-6 text-amber-600" />
 
@@ -899,7 +899,7 @@ export default async function AdminFinanzasPage({
 
           </div>
 
-          <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+          <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c]">
 
             <FileText className="h-6 w-6 text-[#0A9396]" />
 
@@ -922,7 +922,7 @@ export default async function AdminFinanzasPage({
         </div>
 
         {/* FILTROS RÁPIDOS */}
-        <section className="mt-8 rounded-3xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]">
+        <section className="mt-8 rounded-2xl border border-gray-200/70 bg-white p-5 dark:border-white/10 dark:bg-[#06222c]">
 
           <div className="flex items-center gap-2">
 
@@ -1029,7 +1029,7 @@ export default async function AdminFinanzasPage({
         </section>
 
         {/* PRODUCCIONES */}
-        <section className="mt-8 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
 
           <div className="border-b border-gray-100 p-6 dark:border-white/10 md:p-8">
 
@@ -1311,7 +1311,7 @@ export default async function AdminFinanzasPage({
                 "pending_balance"
               )
             }
-            className="group rounded-3xl border border-gray-200/70 bg-white p-6 transition hover:border-amber-300 dark:border-white/10 dark:bg-[#06222c]"
+            className="group rounded-2xl border border-gray-200/70 bg-white p-6 transition hover:border-amber-300 dark:border-white/10 dark:bg-[#06222c]"
           >
 
             <WalletCards className="h-6 w-6 text-amber-600" />
@@ -1348,7 +1348,7 @@ export default async function AdminFinanzasPage({
                 "invoice_pending"
               )
             }
-            className="group rounded-3xl border border-gray-200/70 bg-white p-6 transition hover:border-amber-300 dark:border-white/10 dark:bg-[#06222c]"
+            className="group rounded-2xl border border-gray-200/70 bg-white p-6 transition hover:border-amber-300 dark:border-white/10 dark:bg-[#06222c]"
           >
 
             <ReceiptText className="h-6 w-6 text-amber-600" />
@@ -1385,7 +1385,7 @@ export default async function AdminFinanzasPage({
                 "paid"
               )
             }
-            className="group rounded-3xl border border-gray-200/70 bg-white p-6 transition hover:border-emerald-300 dark:border-white/10 dark:bg-[#06222c]"
+            className="group rounded-2xl border border-gray-200/70 bg-white p-6 transition hover:border-emerald-300 dark:border-white/10 dark:bg-[#06222c]"
           >
 
             <CheckCircle2 className="h-6 w-6 text-emerald-600" />

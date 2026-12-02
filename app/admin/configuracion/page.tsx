@@ -85,7 +85,7 @@ export default async function AdminConfiguracionPage() {
   return (
     <main className="min-h-screen bg-[#f5fafa] dark:bg-[#001219]">
 
-      <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
 
         <Link
           href="/admin"
@@ -106,7 +106,7 @@ export default async function AdminConfiguracionPage() {
             Configuración interna
           </p>
 
-          <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-5xl">
+          <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
             Oficinas y tags
           </h1>
 

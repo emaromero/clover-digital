@@ -25,16 +25,16 @@ export default async function AdminRewardsPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Volver a administración
         </Link>
-        <div className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] sm:p-8">
+        <div className="mt-6 rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#0A9396]">Solo administración</p>
           <h1 className="mt-2 text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">Beneficios Clover</h1>
           <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-300">
             Gestioná las recomendaciones de tus clientes sin operaciones técnicas adicionales.
           </p>
 
-          <CloverCoins admin />
+          <details open className="mt-4 rounded-2xl border border-gray-200 p-4 dark:border-white/10"><summary className="cursor-pointer font-semibold text-gray-900 dark:text-white">Clover Coins · Administración</summary><div className="mt-3"><CloverCoins admin /></div></details>
 
-          <details open className="mt-4 rounded-2xl border border-gray-200 p-5 dark:border-white/10">
+          <details className="mt-4 rounded-2xl border border-gray-200 p-4 dark:border-white/10">
             <summary className="cursor-pointer font-semibold text-gray-900 dark:text-white">
               Clover Invita · Administración
             </summary>

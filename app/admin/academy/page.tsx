@@ -383,7 +383,7 @@ export default async function AdminAcademyPage() {
   return (
     <main className="min-h-screen bg-[#f5fafa] dark:bg-[#001219]">
 
-      <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
 
         <Link
           href="/admin"
@@ -403,7 +403,7 @@ export default async function AdminAcademyPage() {
               Clover Academy
             </p>
 
-            <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-5xl">
+            <h1 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
               Administración
             </h1>
 
@@ -444,7 +444,7 @@ export default async function AdminAcademyPage() {
         </div>
 
         {/* MÉTRICAS */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
 
           <Metric
             icon={
@@ -489,7 +489,7 @@ export default async function AdminAcademyPage() {
         </div>
 
         {/* CURSOS */}
-        <section className="mt-8 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] md:p-8">
+        <section className="mt-8 rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c] md:p-8">
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
@@ -638,7 +638,7 @@ export default async function AdminAcademyPage() {
         </section>
 
         {/* ALUMNOS */}
-        <section className="mt-8 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
 
           <div className="border-b border-gray-100 p-6 dark:border-white/10 md:p-8">
 
@@ -680,7 +680,7 @@ export default async function AdminAcademyPage() {
                       key={
                         student.id
                       }
-                      className="grid gap-6 p-6 md:px-8 lg:grid-cols-[1.1fr_0.9fr_340px] lg:items-start"
+                      className="grid gap-6 p-6 md:px-8 2xl:grid-cols-[1.1fr_0.9fr_340px] lg:items-start"
                     >
 
                       {/* ALUMNO */}
@@ -822,7 +822,7 @@ export default async function AdminAcademyPage() {
         {/* ASIGNAR PRIMER CURSO */}
         {usersWithoutEnrollment.length >
           0 && (
-          <details className="mt-8 overflow-hidden rounded-3xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
+          <details className="mt-8 overflow-hidden rounded-2xl border border-gray-200/70 bg-white dark:border-white/10 dark:bg-[#06222c]">
 
             <summary className="cursor-pointer list-none p-6 md:p-8">
 
@@ -868,7 +868,7 @@ export default async function AdminAcademyPage() {
                     key={
                       profile.id
                     }
-                    className="grid gap-6 p-6 md:px-8 lg:grid-cols-[1fr_340px] lg:items-start"
+                    className="grid gap-6 p-6 md:px-8 xl:grid-cols-[minmax(0,1fr)_340px] lg:items-start"
                   >
 
                     <div className="flex items-center gap-4">
@@ -955,7 +955,7 @@ function Metric({
   value: number
 }) {
   return (
-    <div className="rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c]">
+    <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#06222c]">
 
       {
         icon

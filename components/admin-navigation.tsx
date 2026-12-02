@@ -3,14 +3,14 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Eye, Gift, ArchiveRestore, ArrowUpRight, CircleDollarSign, FolderOpen, GraduationCap, LayoutDashboard, Menu, Settings2, UserRound, Users, X } from "lucide-react"
+import { ChartNoAxesCombined, Eye, Gift, ArchiveRestore, ArrowUpRight, CircleDollarSign, FolderOpen, GraduationCap, LayoutDashboard, Menu, Settings2, UserRound, Users, X } from "lucide-react"
 
 const groups = [
   { title: "General", items: [{ name: "Inicio", href: "/admin", Icon: LayoutDashboard }] },
   { title: "Operaciones", items: [{ name: "Producciones", href: "/admin/producciones", Icon: FolderOpen }, { name: "Clientes", href: "/admin/clientes", Icon: Users }, { name: "Recuperaciones", href: "/admin/recuperaciones", Icon: ArchiveRestore }, { name: "Actividad", href: "/admin/actividad", Icon: Eye }] },
   { title: "Administración", items: [{ name: "Finanzas", href: "/admin/finanzas", Icon: CircleDollarSign }] },
   { title: "Fidelización", items: [{ name: "Beneficios Clover", href: "/admin/rewards", Icon: Gift }] },
-  { title: "Crecimiento", items: [{ name: "Clover Academy", href: "/admin/academy", Icon: GraduationCap }] },
+  { title: "Crecimiento", items: [{ name: "Clover Academy", href: "/admin/academy", Icon: GraduationCap }, { name: "Estadísticas", href: "/admin/estadisticas", Icon: ChartNoAxesCombined }] },
   { title: "Sistema", items: [{ name: "Configuración", href: "/admin/configuracion", Icon: Settings2 }] },
 ]
 
