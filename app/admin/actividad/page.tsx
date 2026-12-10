@@ -195,73 +195,6 @@ export default async function AdminActividadPage() {
 
         <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
           <div className="border-b border-gray-100 p-5 dark:border-white/10 md:p-6">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-              Última actividad por cliente
-            </h2>
-
-            <p className="mt-1 text-xs text-gray-500">
-              Se muestran los últimos datos disponibles
-              dentro de los 1.000 eventos consultados.
-            </p>
-          </div>
-
-          <div className="divide-y divide-gray-100 dark:divide-white/10">
-            {clientsWithActivity.map((client) => (
-              <div
-                key={client.id}
-                className="p-5 md:p-6"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/admin/clientes/${client.id}`}
-                      className="font-semibold text-gray-900 hover:text-[#0A9396] dark:text-white"
-                    >
-                      {client.full_name ||
-                        client.email ||
-                        "Cliente sin nombre"}
-                    </Link>
-
-                    <p className="mt-1 text-xs text-gray-400">
-                      {client.email}
-                    </p>
-                  </div>
-
-                  <Link
-                    href={`/admin/clientes/${client.id}`}
-                    className="text-xs font-semibold text-[#0A9396] hover:underline"
-                  >
-                    Ver cliente
-                  </Link>
-                </div>
-
-                <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <ActivityValue
-                    label="Última visita al portal"
-                    value={formatDateTime(client.lastPortalVisit)}
-                  />
-
-                  <ActivityValue
-                    label="Última producción consultada"
-                    value={formatDateTime(
-                      client.lastProductionView
-                    )}
-                  />
-
-                  <ActivityValue
-                    label="Último clic en material"
-                    value={formatDateTime(
-                      client.lastMaterialClick
-                    )}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
-          <div className="border-b border-gray-100 p-5 dark:border-white/10 md:p-6">
             <div className="flex items-center gap-2">
               <Clock3 className="h-5 w-5 text-[#0A9396]" />
 
@@ -329,6 +262,73 @@ export default async function AdminActividadPage() {
               })}
             </div>
           )}
+        </section>
+
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#06222c]">
+          <div className="border-b border-gray-100 p-5 dark:border-white/10 md:p-6">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Última actividad por cliente
+            </h2>
+
+            <p className="mt-1 text-xs text-gray-500">
+              Se muestran los últimos datos disponibles
+              dentro de los 1.000 eventos consultados.
+            </p>
+          </div>
+
+          <div className="divide-y divide-gray-100 dark:divide-white/10">
+            {clientsWithActivity.map((client) => (
+              <div
+                key={client.id}
+                className="p-5 md:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/admin/clientes/${client.id}`}
+                      className="font-semibold text-gray-900 hover:text-[#0A9396] dark:text-white"
+                    >
+                      {client.full_name ||
+                        client.email ||
+                        "Cliente sin nombre"}
+                    </Link>
+
+                    <p className="mt-1 text-xs text-gray-400">
+                      {client.email}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/admin/clientes/${client.id}`}
+                    className="text-xs font-semibold text-[#0A9396] hover:underline"
+                  >
+                    Ver cliente
+                  </Link>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <ActivityValue
+                    label="Última visita al portal"
+                    value={formatDateTime(client.lastPortalVisit)}
+                  />
+
+                  <ActivityValue
+                    label="Última producción consultada"
+                    value={formatDateTime(
+                      client.lastProductionView
+                    )}
+                  />
+
+                  <ActivityValue
+                    label="Último clic en material"
+                    value={formatDateTime(
+                      client.lastMaterialClick
+                    )}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
     </main>
