@@ -11,6 +11,7 @@ type Production = {
   services: string[] | null
   total_amount: number | null
   delivered_at: string | null
+  available_until: string | null
 }
 
 type Payment = {
@@ -105,7 +106,10 @@ export default function ClientPortalPreview({
   const active = productions.filter((p) =>
     ["confirmed", "completed", "editing"].includes(p.status)
   )
-  const delivered = productions.filter((p) => p.status === "delivered")
+  const now = Date.now()
+  const delivered = productions.filter((p) =>
+    p.status === "delivered" && (!p.available_until || new Date(p.available_until).getTime() > now)
+  )
   const collected = payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
   const ownedProductions = productions.filter((p) => p.user_id === clientId)
   const paidForOwned = payments
@@ -148,7 +152,7 @@ export default function ClientPortalPreview({
           <p className="mt-1 text-2xl font-bold text-gray-950 dark:text-white">{active.length}</p>
         </div>
         <div className={card}>
-          <p className={muted}>Entregadas</p>
+          <p className={muted}>Entregadas disponibles</p>
           <p className="mt-1 text-2xl font-bold text-gray-950 dark:text-white">{delivered.length}</p>
         </div>
         <div className={card}>
@@ -177,6 +181,8 @@ export default function ClientPortalPreview({
               const total = Number(production.total_amount || 0)
               const pending = Math.max(total - paid, 0)
               const hasAmount = isOwner && total > 0
+              const expiredDelivery = production.status === "delivered" && Boolean(production.available_until) && new Date(production.available_until!).getTime() <= now
+              const visibleStatus = expiredDelivery ? "Archivada" : (statusLabels[production.status] || production.status)
 
               return (
                 <article key={production.id} className="rounded-xl border border-gray-200 p-4 dark:border-white/10">
@@ -194,7 +200,7 @@ export default function ClientPortalPreview({
                       </p>
                     </div>
                     <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-200">
-                      {statusLabels[production.status] || production.status}
+                      {visibleStatus}
                     </span>
                   </div>
                   {hasAmount && (
@@ -206,7 +212,13 @@ export default function ClientPortalPreview({
                   )}
                   {production.status === "delivered" && (
                     <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                      {production.delivered_at ? "Entregada el " + date(production.delivered_at) : "Producción entregada"}
+                      {expiredDelivery
+                        ? "El período de disponibilidad online finalizó."
+                        : production.available_until
+                          ? "Disponible hasta el " + date(production.available_until)
+                          : production.delivered_at
+                            ? "Entregada el " + date(production.delivered_at)
+                            : "Producción entregada"}
                     </p>
                   )}
                   <Link
