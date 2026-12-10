@@ -235,6 +235,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
     invoice_status: string | null
     invoice_number: string | null
     delivered_at: string | null
+    available_until: string | null
     created_at: string
   }[] = []
 
@@ -253,6 +254,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
         invoice_status,
         invoice_number,
         delivered_at,
+        available_until,
         created_at
       `)
       .in("id", productionIds)
