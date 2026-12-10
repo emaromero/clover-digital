@@ -1,5 +1,6 @@
 import Link from "next/link"
 import ClientDetailTabs from "@/components/client-detail-tabs"
+import ClientPortalPreview from "@/components/client-portal-preview"
 
 import {
   ArchiveRestore,
@@ -224,6 +225,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
 
   let allProductions: {
     id: string
+    user_id: string | null
     property_name: string
     property_address: string | null
     production_date: string | null
@@ -241,6 +243,7 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
       .from("productions")
       .select(`
         id,
+        user_id,
         property_name,
         property_address,
         production_date,
@@ -283,6 +286,39 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
 
     payments = paymentData || []
   }
+
+  const { data: coinPreviewData, error: coinPreviewRpcError } = await supabase.rpc(
+    "clover_coin_admin_client_dashboard",
+    { p_client_id: id }
+  )
+
+  const coinPreview =
+    coinPreviewData &&
+    typeof coinPreviewData === "object" &&
+    !Array.isArray(coinPreviewData)
+      ? coinPreviewData as {
+          enabled: boolean
+          available?: number
+          reserved?: number
+          requests?: {
+            id: string
+            label: string
+            status: string
+            coins: number
+            discount: number
+            budget: number
+            created_at?: string
+            reviewed_at?: string | null
+          }[]
+          events?: {
+            id: number
+            label: string
+            delta: number
+            date: string
+            expires: string | null
+          }[]
+        }
+      : null
 
   const { data: enrollments } = await supabase
     .from("enrollments")
@@ -809,6 +845,16 @@ export default async function AdminClientDetailPage({ params }: PageProps) {
         </section>
 
 </div>}
+          portal={
+            <ClientPortalPreview
+              clientId={id}
+              clientName={profile.full_name || profile.email || "cliente"}
+              productions={allProductions}
+              payments={payments}
+              coins={coinPreview}
+              coinsError={coinPreviewRpcError?.message || null}
+            />
+          }
           academy={<div>        {/* ACADEMY */}
         <section className="mt-6 rounded-3xl border border-gray-200/70 bg-white p-6 dark:border-white/10 dark:bg-[#06222c] md:p-8">
           <div className="flex items-center gap-3">
