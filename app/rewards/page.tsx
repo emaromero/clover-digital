@@ -39,26 +39,6 @@ export default async function RewardsPage() {
         </header>
 
         <div className="space-y-3">
-          <details open className="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-[#06222c]">
-            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef8f8] text-[#0A9396] dark:bg-[#0a343d]">
-                <Coins className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-gray-900 dark:text-white">Clover Coins</span>
-                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
-                  Canjeá tus Coins por descuentos en producciones.
-                </span>
-              </span>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-500 transition group-open:rotate-180 dark:bg-white/5 dark:text-gray-300">
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </summary>
-            <div className="border-t border-gray-100 px-3 pb-4 dark:border-white/10 sm:px-4">
-              <CloverCoins />
-            </div>
-          </details>
-
           <details className="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-[#06222c]">
             <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef8f8] text-[#0A9396] dark:bg-[#0a343d]">
@@ -76,6 +56,26 @@ export default async function RewardsPage() {
             </summary>
             <div className="border-t border-gray-100 px-4 pb-5 dark:border-white/10 sm:px-5">
               <CloverInvita />
+            </div>
+          </details>
+
+          <details open className="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-[#06222c]">
+            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef8f8] text-[#0A9396] dark:bg-[#0a343d]">
+                <Coins className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-gray-900 dark:text-white">Clover Coins</span>
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                  Canjeá tus Coins por descuentos en producciones.
+                </span>
+              </span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-500 transition group-open:rotate-180 dark:bg-white/5 dark:text-gray-300">
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="border-t border-gray-100 px-3 pb-4 dark:border-white/10 sm:px-4">
+              <CloverCoins />
             </div>
           </details>
         </div>
