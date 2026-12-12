@@ -1,3 +1,4 @@
+import DeleteClient from "@/components/delete-client"
 import Link from "next/link"
 
 import {
@@ -220,6 +221,9 @@ export default async function EditarClientePage({
               tags || []
             }
           />
+          {profile.id !== user.id && (
+            <DeleteClient key={profile.id} id={profile.id} name={profile.full_name} email={profile.email} />
+          )}
 
         </div>
 
