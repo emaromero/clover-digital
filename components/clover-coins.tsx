@@ -8,8 +8,8 @@ import { useRouter } from "next/navigation"
 type Production = { id: string; label: string; budget: number }
 type Request = { id: string; label: string; client?: string; status: string; coins: number; discount: number; budget: number }
 type Event = { id: number; label: string; delta: number; date: string; expires: string | null }
-type Dashboard = { enabled: boolean; available?: number; reserved?: number; productions?: Production[]; requests?: Request[]; events?: Event[] }
-const packages = [{ coins: 200, discount: 10000 }, { coins: 300, discount: 15000 }, { coins: 500, discount: 25000 }]
+type Package = { coins: number; discount: number }
+type Dashboard = { enabled: boolean; packages?: Package[]; available?: number; reserved?: number; productions?: Production[]; requests?: Request[]; events?: Event[] }
 const money = (n: number) => new Intl.NumberFormat("es-AR", {style:"currency",currency:"ARS",maximumFractionDigits:2}).format(n)
 const number = (n: number) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:5}).format(n)
 const date = (s: string) => new Date(s).toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"})
@@ -26,7 +26,7 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
   const [busy,setBusy] = useState(false)
   const lock = useRef(false)
   const [production,setProduction] = useState("")
-  const [selected,setSelected] = useState(200)
+  const [selected,setSelected] = useState(400)
   const load = useCallback(async () => {
     const {data:result,error:rpcError} = await createClient().rpc(admin?"clover_coin_admin_dashboard":"clover_coin_dashboard")
     if (rpcError) throw new Error(rpcError.message)
@@ -36,17 +36,18 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
     void load().catch(e=>setError(e instanceof Error?e.message:"No se pudieron cargar los Coins.")).finally(()=>setLoading(false))
   },[load])
   const p = data?.productions?.find(x=>x.id===production)
-  const pack = packages.find(x=>x.coins===selected)!
-  const eligible = !!data?.enabled && !!p && Number(data.available||0)>=selected && pack.discount<=Math.round(p.budget*25)/100
+  const packages = data?.packages ?? []
+  const pack = packages.find(x=>x.coins===selected) ?? packages[0]
+  const eligible = !!data?.enabled && !!p && !!pack && Number(data.available||0)>=pack.coins && pack.discount<=Math.round(p.budget*25)/100
   const act = async (request?:Request,approve?:boolean) => {
-    if(lock.current || (admin?!request||request.status!=="pending"||(approve&&!data?.enabled):!eligible)) return
-    const prompt = admin && request ? (approve?"Aplicar "+money(request.discount)+" a "+request.label+"?":"Rechazar y liberar los Coins de "+request.label+"?") : "Reservar "+selected+" Coins para solicitar "+money(pack.discount)+" de descuento?"
+    if(lock.current || (admin?!request||request.status!=="pending"||(approve&&!data?.enabled):!eligible||!pack)) return
+    const prompt = admin && request ? (approve?"Aplicar "+money(request.discount)+" a "+request.label+"?":"Rechazar y liberar los Coins de "+request.label+"?") : "Reservar "+pack!.coins+" Coins para solicitar "+money(pack!.discount)+" de descuento?"
     if(!window.confirm(prompt)) return
     lock.current=true; setBusy(true); setError(""); setMessage("")
     try {
       const {error:rpcError} = admin && request
         ? await createClient().rpc("clover_coin_admin_decide",{p_request_id:request.id,p_approve:approve===true})
-        : await createClient().rpc("clover_coin_request",{p_production_id:production,p_coins:selected})
+        : await createClient().rpc("clover_coin_request",{p_production_id:production,p_coins:pack!.coins})
       if(rpcError) throw new Error(rpcError.message)
       setMessage(admin?(approve?"Descuento aplicado.":"Solicitud rechazada."):"Solicitud enviada. Los Coins quedaron reservados.")
       setProduction("")
@@ -68,8 +69,9 @@ export default function CloverCoins({admin=false}:{admin?:boolean}) {
       </div>
       <p className="text-sm">Acumulás 1 Coin cada $1.000 abonados. Los Coins vencen a los 12 meses. Descuento máximo: 25% del presupuesto.</p>
       <label className="block text-sm">Producción confirmada<select className={field} value={production} disabled={busy} onChange={e=>setProduction(e.target.value)}><option value="">Seleccioná una producción</option>{(data.productions||[]).map(x=><option key={x.id} value={x.id}>{x.label} · {money(x.budget)}</option>)}</select></label>
-      <label className="block text-sm">Canje<select className={field} value={selected} disabled={busy} onChange={e=>setSelected(Number(e.target.value))}>{packages.map(x=><option key={x.coins} value={x.coins}>{x.coins} Coins · {money(x.discount)}</option>)}</select></label>
-      {p && <p className="text-sm">{eligible?"Importe estimado tras aprobación: "+money(p.budget-pack.discount):"Saldo insuficiente o descuento superior al 25%."}</p>}
+      <label className="block text-sm">Canje<select className={field} value={pack?.coins ?? ""} disabled={busy||!pack} onChange={e=>setSelected(Number(e.target.value))}>{!packages.length&&<option value="">Canjes temporalmente no disponibles</option>}{packages.map(x=><option key={x.coins} value={x.coins}>{x.coins} Coins · {money(x.discount)}</option>)}</select></label>
+      {p && pack && <p className="text-sm">{eligible?"Importe estimado tras aprobación: "+money(p.budget-pack.discount):"Saldo insuficiente o descuento superior al 25%."}</p>}
+      {!packages.length&&<p className="text-sm">Estamos actualizando los valores de canje. Tus Coins acumulados siguen disponibles.</p>}
       <button className={button} disabled={!eligible||busy} onClick={()=>void act()}>Solicitar canje</button>
     </>}
     {data && (admin||data.enabled) && <div className="space-y-2"><h3 className="font-semibold">Solicitudes</h3>
